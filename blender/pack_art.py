@@ -6,7 +6,7 @@ import fitz
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the folder that holds real-rich/
 SRC = os.path.join(ROOT, 'Available Info')
 OUT = os.path.join(ROOT, 'blend-src', 'art')
-PACKS = {'almonds': 'Almonds.pdf', 'cashew': 'Casheww.pdf', 'pistachio': 'pistachio.pdf', 'raisins': 'Raisins.pdf'}
+PACKS = {'almonds': 'Almonds.pdf', 'cashew': 'Casheww.pdf', 'pistachio': 'pistachio.pdf', 'raisins': 'Raisins.pdf', 'mixed-nuts': 'Mixed nuts.pdf'}
 
 os.makedirs(OUT, exist_ok=True)
 for slug, pdf in PACKS.items():

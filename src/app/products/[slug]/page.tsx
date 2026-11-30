@@ -1,0 +1,72 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import Section from '@/components/Section';
+import WaButton from '@/components/WaButton';
+import PackMockup from '@/components/PackMockup';
+import { products, mockup, labelImage, productPath, packAlt } from '@/data/products';
+import { productMessage, waLink } from '@/lib/whatsapp';
+import { site } from '@/data/site';
+
+// One page per product (Nov 2026 change request), built statically for every product in data/products.ts: the pack in
+// its mockup, front and back (hover, or the Front / Back switch), the flat back label for reading, and the details
+// printed on the pack. The range cards on Home link here; the pages link to each other below.
+export const dynamicParams = false;
+export const generateStaticParams = () => products.map(p => ({ slug: p.slug }));
+const find = (slug: string) => products.find(p => p.slug === slug);
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = find((await params).slug);
+  if (!p) return {};
+  const title = `${p.name}${p.hindi ? ` (${p.hindi})` : ''} ${p.size}`;
+  return {
+    title, description: `Real Rich ${title}. ${p.blurb}`, alternates: { canonical: productPath(p) },
+    openGraph: { title: `Real Rich ${p.name} ${p.size}`, description: p.blurb, url: productPath(p), siteName: site.name, locale: 'en_IN', type: 'website',
+      images: [{ url: mockup(p, 'front').src, width: mockup(p, 'front').width, height: mockup(p, 'front').height, alt: packAlt(p) }] },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const p = find((await params).slug);
+  if (!p) notFound();
+  const facts: [string, string][] = [
+    ['Pack', `${p.size} ${p.pack}`],
+    ['Best before', 'Six months'],
+    ['Storage', 'Store in a cool, dry place. Once opened, keep in an airtight container.'],
+    ...(p.origin ? [['Sourced from', p.origin] as [string, string]] : []),
+  ];
+  return (<>
+    <Section>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link className="link" href="/#range">Our range</Link> <span aria-hidden="true">/</span> {p.name}</nav>
+      <div className="pdp">
+        <div className="pdp-media">
+          <PackMockup key={p.slug} p={p} eager sizes="(min-width: 1200px) 640px, (min-width: 880px) 52vw, calc(100vw - 32px)" />
+          <a className="link pdp-label" href={labelImage(p)} target="_blank" rel="noopener">Read the back label</a>
+        </div>
+        <div className="pdp-info">
+          <h1>{p.name}</h1>
+          {p.hindi && <p className="pdp-hi">{p.hindi}</p>}
+          <span className="size">{p.size}</span>
+          <hr className="rule" />
+          <p className="lead">{p.blurb}</p>
+          <dl className="pdp-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="actions">
+            <WaButton className="btn big" href={waLink(productMessage(p.wa, p.size))} where={`product_${p.slug}`}>Message for price</WaButton>
+            <Link className="btn ghost" href="/bulk-orders/">Bulk orders</Link>
+          </div>
+        </div>
+      </div>
+    </Section>
+    <Section tone="alt">
+      <h2>More from our range</h2>
+      <div className="more-range">
+        {products.filter(o => o.slug !== p.slug).map(o => (
+          <Link key={o.slug} className="more-card" href={productPath(o)}>
+            <PackMockup p={o} toggle={false} sizes="(min-width: 880px) 280px, (min-width: 600px) 30vw, calc(50vw - 24px)" />
+            <span>{o.name}</span><small>{o.size}</small>
+          </Link>
+        ))}
+      </div>
+    </Section>
+  </>);
+}
