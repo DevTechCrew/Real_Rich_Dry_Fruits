@@ -4,12 +4,12 @@ import { notFound } from 'next/navigation';
 import Section from '@/components/Section';
 import WaButton from '@/components/WaButton';
 import PackMockup from '@/components/PackMockup';
-import { products, mockup, labelImage, productPath, packAlt } from '@/data/products';
+import { products, mockup, flatImage, productPath, packAlt } from '@/data/products';
 import { productMessage, waLink } from '@/lib/whatsapp';
 import { site } from '@/data/site';
 
 // One page per product (Nov 2026 change request), built statically for every product in data/products.ts: the pack in
-// its mockup, front and back (hover, or the Front / Back switch), the flat back label for reading, and the details
+// its mockup, front and back (hover, or the Front / Back switch), the flat packaging front and back, and the details
 // printed on the pack. The range cards on Home link here; the pages link to each other below.
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map(p => ({ slug: p.slug }));
@@ -41,7 +41,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="pdp">
         <div className="pdp-media">
           <PackMockup key={p.slug} p={p} eager sizes="(min-width: 1200px) 640px, (min-width: 880px) 52vw, calc(100vw - 32px)" />
-          <a className="link pdp-label" href={labelImage(p)} target="_blank" rel="noopener">Read the back label</a>
+          <h2 className="pdp-pack-title">The pack</h2>
+          <div className="pdp-flats">
+            {(['front', 'back'] as const).map(side => { const f = flatImage(p, side); return (
+              <a key={side} className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p, side)}, full size`}>
+                <img src={f.src} srcSet={f.srcSet} sizes="(min-width: 1200px) 300px, (min-width: 880px) 25vw, calc(50vw - 24px)" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
+                <span>{side === 'front' ? 'Front' : 'Back'}</span>
+              </a>); })}
+          </div>
         </div>
         <div className="pdp-info">
           <h1>{p.name}</h1>

@@ -17,7 +17,8 @@
 # Shared frame: every scene is scaled (never up) so its pack is the same height, then cropped to one 3:2 window with the
 # pack centred and standing on the same line. Boxes keep their own (wider) proportions.
 # Writes public/images/mockups/<slug>-<front|back>-<width>.webp at each of WIDTHS and the full frame (srcset), and the
-# flat back label public/images/packs/label/<slug>.webp (1200 px wide) for reading the small print.
+# flat front and back packaging public/images/packs/<front|back>/<slug>-<width>.webp for the product page. The Almond,
+# Cashew and Pista mockups show the old packaging, so their front is remade the same way with the updated front art.
 #   python3 blender/mockups.py            (all products; full-size PNGs of each scene stay in blend-src/mockups)
 import os, sys, json
 from collections import deque
@@ -44,6 +45,9 @@ POUCH_RADII = (28.0, 21.0)                                 # the pouch's corners
 NOTCH = (60.0, 7.0)                                        # tear notch: below the top edge, radius (when not seen)
 CREAM = np.array([250, 233, 205], np.float32) / 255       # the printed paper colour on the back panels
 WIDTHS = (640, 960, 1280)                                  # srcset widths, plus the full frame width
+FLAT_WIDTHS = (600, 1200)                                  # the flat front and back on the product page (capped at source)
+# mockups that still show the old packaging: the updated front (blender/pack_art.py) is printed on their pack instead
+UPDATED_FRONT = ('almonds', 'cashew', 'pistachio')
 lum = lambda a: a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
 
 
@@ -378,7 +382,8 @@ def relief(scene, box, cream, Lfit):
     return D, float(ok.mean())
 
 
-def back_scene(slug):
+def art_scene(slug, art_file):
+    """The mockup scene with `art_file` (blend-src/art) printed on its pack: the back, or an updated front."""
     path = os.path.join(SRC, MOCKUPS[slug])
     img = Image.open(path).convert('RGB'); W, H = img.size
     scene = np.asarray(img, np.float32) / 255
@@ -398,7 +403,7 @@ def back_scene(slug):
         L = light(scene, m, box, cream)
         D, info['rows'] = relief(scene, box, cream, L); D = D[..., None]
     info['cream'] = int(cream.sum())
-    art = place_art(Image.open(os.path.join(ART, f'back-{slug}.png')).convert('RGB'), (W, H), slug, box)
+    art = place_art(Image.open(os.path.join(ART, art_file)).convert('RGB'), (W, H), slug, box)
     comp = np.clip(art * L * D, 0, 1)
     if slug not in FACE:                                          # a pouch: everything of the photographed pack the back
         was = np.asarray(Image.fromarray(((m > 0.3) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
@@ -441,13 +446,16 @@ if __name__ == '__main__':
     os.makedirs(WORK, exist_ok=True)
     scenes, boxes, sizes = {}, {}, {}
     for slug in MOCKUPS:
-        front, back, box, info = back_scene(slug)
+        front, back, box, info = art_scene(slug, f'back-{slug}.png')
+        if slug in UPDATED_FRONT:                                 # the mockup shows the old packaging: print the new
+            front = art_scene(slug, f'{slug}.png')[1]
+            front.save(os.path.join(WORK, f'{slug}-front.png'))
         back.save(os.path.join(WORK, f'{slug}-back.png'))
         scenes[slug] = (front, back); boxes[slug] = box; sizes[slug] = front.size
         print(slug, 'pack', box, info)
     place, (Wn, Hn) = frame(boxes, sizes)
     print('frame', Wn, 'x', Hn)
-    meta = {}
+    flats = {}
     for slug, (front, back) in scenes.items():
         s, (left, top) = place[slug]
         for side, im in (('front', front), ('back', back)):
@@ -460,6 +468,11 @@ if __name__ == '__main__':
                 out = win if w == Wn else win.resize((w, round(w * Hn / Wn)), Image.LANCZOS)
                 kb.append(f'{w}:{save_webp(out, os.path.join(PUB, "mockups", f"{slug}-{side}-{w}.webp"))}KB')
             print(f'{slug:14s} {side:5s}', ' '.join(kb))
-        label = Image.open(os.path.join(ART, f'back-{slug}.png')).convert('RGB')
-        save_webp(label.resize((1200, round(1200 * label.height / label.width)), Image.LANCZOS), os.path.join(PUB, 'packs', 'label', f'{slug}.webp'), 90)
-    json.dump({'width': Wn, 'height': Hn, 'widths': list(WIDTHS) + [Wn]}, open(os.path.join(PUB, 'mockups', 'frame.json'), 'w'))
+        for side, name in (('front', f'{slug}.png'), ('back', f'back-{slug}.png')):   # the flat packaging, product page
+            flat = Image.open(os.path.join(ART, name)).convert('RGB')
+            for w in FLAT_WIDTHS:
+                w = min(w, flat.width)                            # never upscaled
+                save_webp(flat if w == flat.width else flat.resize((w, round(w * flat.height / flat.width)), Image.LANCZOS),
+                          os.path.join(PUB, 'packs', side, f'{slug}-{w}.webp'), 90)
+            flats[slug + '-' + side] = [min(w, flat.width) for w in FLAT_WIDTHS]
+    json.dump({'width': Wn, 'height': Hn, 'widths': list(WIDTHS) + [Wn], 'flat': flats}, open(os.path.join(PUB, 'mockups', 'frame.json'), 'w'))

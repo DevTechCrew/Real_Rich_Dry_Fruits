@@ -39,7 +39,7 @@ export const products: Product[] = [
 ];
 
 /** The shared mockup frame (blender/mockups.py): its size and the widths each image is exported at. */
-export const mockupFrame = frame as { width: number; height: number; widths: number[] };
+export const mockupFrame = frame as { width: number; height: number; widths: number[]; flat: Record<string, number[]> };
 const mockupFile = (p: Product, side: Side, w: number) => `/images/mockups/${p.slug}-${side}-${w}.webp`;
 /** A mockup image: the srcset over every exported width, and the largest as the plain src. */
 export const mockup = (p: Product, side: Side) => ({
@@ -47,8 +47,12 @@ export const mockup = (p: Product, side: Side) => ({
   srcSet: mockupFrame.widths.map(w => `${mockupFile(p, side, w)} ${w}w`).join(', '),
   width: mockupFrame.width, height: mockupFrame.height,
 });
-/** The back label, flat and upright (1200 px wide), so its small print can be read. */
-export const labelImage = (p: Product) => `/images/packs/label/${p.slug}.webp`;
+/** The flat packaging (the updated print art, Nov 2026 Front and Back ZIP), front or back, as a srcset; the largest
+ *  file (never upscaled past its source) is the plain src and the full-size view. */
+export const flatImage = (p: Product, side: Side) => {
+  const ws = mockupFrame.flat[`${p.slug}-${side}`]; const file = (w: number) => `/images/packs/${side}/${p.slug}-${w}.webp`;
+  return { src: file(ws[ws.length - 1]), srcSet: ws.map(w => `${file(w)} ${w}w`).join(', '), width: ws[ws.length - 1], height: Math.round(ws[ws.length - 1] * 23 / 16) };
+};
 export const productPath = (p: Product) => `/products/${p.slug}/`;
 export const packAlt = (p: Product, side: Side = 'front') =>
   `${side === 'back' ? 'Back' : 'Front'} of the Real Rich ${p.name} ${p.size} ${p.pack}`;
