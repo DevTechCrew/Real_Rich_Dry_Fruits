@@ -163,9 +163,10 @@ def sections():
         if f.startswith('icon-') and f.endswith('.png') and '_draft' not in f:
             im = _crop_object(src(f[:-4]), pad=0.02, keep_shadow=0)
             save_webp(resize(im, (160, round(160 * im.height / im.width))), dst(f'icons/{f[5:-4]}.webp'), 88, 20)
-    for name, width, budget in (('crate', 900, 120), ('seal', 640, 70), ('pin', 480, 50), ('footer', 760, 50)):
+    for name, width, budget in (('crate', 0, 260), ('seal', 640, 70), ('pin', 480, 50), ('footer', 760, 50)):
         im = _crop_object(src(name))
-        out = resize(im, (width, round(width * im.height / im.width))); sizes[name] = out.size
+        width = width or im.width                                  # crate: at its full render size (sharp on 2x screens)
+        out = im if width == im.width else resize(im, (width, round(width * im.height / im.width))); sizes[name] = out.size
         save_webp(out, dst(f'{name}.webp'), 86, budget)
     # the final call to action's showcase: each pouch alone, cropped to one common frame so they line up in the row
     shows = sorted(f[5:-4] for f in os.listdir(os.path.join(OUT, 'sections')) if f.startswith('show-') and f.endswith('.png'))
@@ -176,7 +177,7 @@ def sections():
         out = resize(canvas, (600, round(600 * ch / cw))); sizes[f'show-{k}'] = out.size
         save_webp(out, dst(f'show/{k}.webp'), 88, 140)
     flat = src('flatlay').convert('RGB')
-    save_webp(flat.resize((1400, 700), Image.LANCZOS), dst('flatlay.webp'), 82, 150); sizes['flatlay'] = (1400, 700)
+    save_webp(flat, dst('flatlay.webp'), 88, 420); sizes['flatlay'] = flat.size     # full render size (2400 x 1200)
     for f in sorted(os.listdir(dst('icons'))):
         sizes[f'icon-{f[:-5]}'] = Image.open(dst(f'icons/{f}')).size
     json.dump(sizes, open(os.path.join(OUT, 'sections', 'sizes.json'), 'w'), indent=1)   # for the img width/height attributes

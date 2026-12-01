@@ -35,6 +35,14 @@ const loadNut = (kind: NutKind, pose: number) => {         // the same cut-outs 
 /** The pouch's die-cut (rounded corners, round tear notches; blender/pack_art.py), the same as the Blender pouch's. */
 let maskTex: Promise<THREE.Texture> | null = null;
 export const loadMask = () => (maskTex ??= new THREE.TextureLoader().loadAsync('/models/pouch-mask.png').then(t => { t.flipY = false; return t; }));
+const backs = new Map<string, Promise<THREE.Texture>>();
+/** Each pack's back art (blender/back_art.py, the same file the Our Range packs wear). */
+const loadBack = (slug: string) => {
+  if (!backs.has(slug)) backs.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-back.webp`).then(t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t;
+  }));
+  return backs.get(slug)!;
+};
 const loadArt = (slug: string) => {
   if (!arts.has(slug)) arts.set(slug, new THREE.TextureLoader().loadAsync(`/models/art-${slug}.webp`).then(t => {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; // glTF UVs, so no flip
@@ -82,11 +90,13 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
   let baseYaw = 0, sway = 5, reach = 26, ringSpec: HeroSpec['ring'] | null = null;
   // the hero shows each pack in turn: every few seconds the pouch is tossed up and spun round once, its art swapped while
   // the front faces away, and the ring of nuts whirls along. Its own clock, which waits while the pouch is being dragged.
-  let cycle: HeroSpec['cycle'] | null = null, packs: THREE.Texture[] = [], ct = 0, yaw = 0, shadow: THREE.Mesh | null = null;
-  const fronts: THREE.MeshStandardMaterial[] = [];
+  let cycle: HeroSpec['cycle'] | null = null, packs: THREE.Texture[] = [], packBacks: THREE.Texture[] = [], ct = 0, yaw = 0, shadow: THREE.Mesh | null = null;
+  const fronts: THREE.MeshStandardMaterial[] = [], backMats: THREE.MeshStandardMaterial[] = [];
 
   // interaction: the pouch turns toward the pointer; a drag spins it, then it eases back
   let px = 0, py = 0, spin = 0, vel = 0, dragging = false, lastX = 0;
+  // development only: ?heroyaw=<degrees> turns the hero pouch by that much (to check its back in screenshots)
+  const devYaw = process.env.NODE_ENV !== 'production' ? (Number(new URLSearchParams(location.search).get('heroyaw')) || 0) * D : 0;
   let hold = 0.95;                                          // stay on the poster's pose while the canvas fades in over it
   const el = hooks.interactEl;
   const onMove = (e: PointerEvent) => {
@@ -126,9 +136,12 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
       turned = e * Math.PI * 2; lift = on ? Math.sin(p * Math.PI) : 0; whirl = (on ? n - 1 + e : n) * cycle.whirl * D;
       const map = packs[(n - (on && p < 0.5 ? 1 : 0)) % packs.length];
       if (fronts[0]?.map !== map) for (const m of fronts) m.map = map;
+      // the back shows the outgoing pack's back while it faces the camera, and changes only once it faces away again
+      const bmap = packBacks[((n - (on ? 1 : 0)) % packBacks.length + packBacks.length) % packBacks.length];
+      if (bmap && backMats[0]?.map !== bmap) for (const m of backMats) { m.map = bmap; m.needsUpdate = true; }
     }
     yaw += ((baseYaw + Math.sin(t * 0.45) * sway * D + px * reach * D + spin) - yaw) * k;
-    pivot.rotation.y = yaw + turned;
+    pivot.rotation.y = yaw + turned + devYaw;
     pivot.rotation.x += (((py * 4 - lift * 6) * D) - pivot.rotation.x) * k;
     pivot.position.y = Math.sin(t * 0.9) * 0.25 + lift * 1.6;
     if (shadow) { shadow.scale.setScalar(1 - 0.2 * lift); (shadow.material as THREE.MeshBasicMaterial).opacity = shadow.userData.opacity * (1 - 0.45 * lift); }
@@ -158,7 +171,7 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
   canvas.addEventListener('webglcontextlost', hooks.onLost);
 
   const slug = opts.mode === 'hero' ? opts.spec.pouch.slug : opts.slug;
-  Promise.all([loadPouch(), loadArt(slug), opts.mode === 'hero' ? Promise.all(opts.spec.nuts.map(n => loadNut(n.kind, n.pose))) : Promise.resolve(null), loadMask()]).then(([pouchSrc, art, nutSrc, mask]) => {
+  Promise.all([loadPouch(), loadArt(slug), opts.mode === 'hero' ? Promise.all(opts.spec.nuts.map(n => loadNut(n.kind, n.pose))) : Promise.resolve(null), loadMask(), loadBack(slug)]).then(([pouchSrc, art, nutSrc, mask, backArt]) => {
     if (disposed) return;
     const pouch = pouchSrc.clone(true);
     pouch.traverse(o => {
@@ -166,7 +179,8 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
       const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(mt => {
         const s = (mt as THREE.MeshStandardMaterial).clone();
         if (s.name === 'front') { s.map = art; s.color.set(0xffffff); s.onBeforeCompile = crisp; fronts.push(s); }
-        else s.color.set(0xf6e3c4);                            // the plain back film and its cut edges
+        else if (s.name === 'back') { s.map = backArt; s.color.set(0xffffff); s.onBeforeCompile = crisp; backMats.push(s); }   // the printed back
+        else s.color.set(0xf6e3c4);                            // the film's cut edges
         s.alphaMap = mask; s.alphaTest = 0.5; s.alphaToCoverage = true;   // the die-cut, anti-aliased by the MSAA
         s.roughness = 0.55; s.envMapIntensity = 1; return s;
       });
@@ -186,7 +200,8 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
       camera.fov = s.camera.fov; camera.position.set(...s.camera.position); camera.lookAt(...s.camera.target);
       scene.add(shadow = blobShadow(26, 11, 0.32));
       ringSpec = s.ring;
-      Promise.all(s.cycle.slugs.map(loadArt)).then(ts => { if (!disposed) { packs = ts; cycle = s.cycle; } }).catch(() => {});
+      Promise.all([Promise.all(s.cycle.slugs.map(loadArt)), Promise.all(s.cycle.slugs.map(loadBack))])
+        .then(([ts, bs]) => { if (!disposed) { packs = ts; packBacks = bs; cycle = s.cycle; } }).catch(() => {});
       s.nuts.forEach((spec, i) => {
         const map = nutSrc![i], { width: w, height: h } = map.image as HTMLImageElement, k = spec.size / Math.max(w, h);
         // the photograph as it is (no lighting, no tone mapping), exactly as the poster has it (blender/export_web.py stage)

@@ -49,7 +49,11 @@ for i, n in enumerate(('front', 'back', 'edge')):
 print('POUCH', len(p.data.polygons), 'faces')
 export([p], 'pouch.glb')
 
-# box: the Fig and Walnut carton (rr.box_pack); materials front / back / side / board
+# box: the Fig and Walnut carton (rr.box_pack); materials front / back / side / board. The pouch's materials are
+# renamed first: Blender names must be unique, so the box's would otherwise export as front.001 / back.001 and get no art.
+for m in p.data.materials:                                 # (already exported, so renaming them is safe)
+    if m: m.name = 'exported_' + m.name
+p.hide_set(True); p.select_set(False)
 art = lambda n: os.path.join(rr.WORK, 'art', n)
 b = rr.box_pack(art('fig.png'), art('back-fig.png'), art('fig-side.png'), name='box')
 for i, n in enumerate(('front', 'back', 'side')):

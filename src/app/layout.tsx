@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import ScrollReveal from '@/components/ScrollReveal';
 import Interactions from '@/components/Interactions';
+import Preload from '@/components/Preload';
 import { site, noindex } from '@/data/site';
 
 const desc = 'Hand-picked, premium dry fruits from Khandwa, Madhya Pradesh. Almonds, Cashew, Pistachio and Raisins. Message for price.';
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WhatsAppFloat />
         <ScrollReveal />
         <Interactions />
+        <Preload />
         {ga && (<>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} strategy="afterInteractive" />
           <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}');`}</Script>

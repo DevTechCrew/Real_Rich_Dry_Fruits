@@ -33,6 +33,9 @@ BOX_SIDE = [(196, 182), (327, 118), (327, 1172), (196, 1142)]   # the left side 
 BOX_DEPTH = 7.0                                            # cm (rr.BOX_SIZE)
 MASK = dict(W=16.0, H=23.0, px=40, top_r=0.8, bottom_r=0.6, notch_y=1.7, notch_r=0.25)
 SIZE = (1714, 2465)                                        # 16 x 23 at the print files' resolution
+# faces that only exist at low resolution in the supplied files, restored by Codex (Dec 2026, blend-src/photo/restore):
+# their restored art is kept, not overwritten by the low-resolution cut (the originals are in blend-src/art/pre-restore)
+RESTORED = ('fig', 'walnut', 'dates', 'fig-side', 'walnut-side')
 
 
 def to_16_23(im):
@@ -94,4 +97,6 @@ if __name__ == '__main__':
         out[f'{slug}-side'] = box_panel(name, BOX_SIDE, round(1472 * BOX_DEPTH / 23))
     out['pouch-mask'] = pouch_mask()
     for slug, im in out.items():
+        if slug in RESTORED and os.path.exists(os.path.join(OUT, f'{slug}.png')):
+            print(f'{slug:14s} kept (restored by Codex: blend-src/photo/restore, see README)'); continue
         im.save(os.path.join(OUT, f'{slug}.png')); print(f'{slug:14s} {im.width} x {im.height}')

@@ -76,7 +76,7 @@ export default function Home() {
       <div className="two" style={{ alignItems: 'center' }}>
         <div><h2>Buying in bulk?</h2><p className="muted">Retailers, shops, offices and caterers. Talk to us directly.</p>
           <p style={{ marginTop: 22 }}><Link className="btn ghost" href="/bulk-orders/">Bulk orders <ArrowRightIcon /></Link></p></div>
-        <img className="studio-art bulk-art" src="/images/studio/crate.webp" alt="Real Rich packs in a wooden crate" width={900} height={572} loading="lazy" decoding="async" />
+        <img className="studio-art bulk-art" src="/images/studio/crate.webp" alt="Real Rich packs in a wooden crate" width={1600} height={1017} loading="lazy" decoding="async" />
       </div>
     </Section>
 
@@ -85,7 +85,7 @@ export default function Home() {
     <Section tone="alt" center>
       <h2>On Instagram</h2>
       <a className="ig-art" href={site.instagram} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-        <img src="/images/studio/flatlay.webp" alt="" width={1400} height={700} loading="lazy" decoding="async" />
+        <img src="/images/studio/flatlay.webp" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
       </a>
       <a className="ig-btn" href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow Real Rich on Instagram"><InstagramIcon /></a>
       <p className="muted">{site.instagramHandle}</p>
