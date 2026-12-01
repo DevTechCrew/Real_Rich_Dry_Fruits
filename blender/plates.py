@@ -1,6 +1,6 @@
 # Our Range backdrops (Dec 2026 change request): each product's own studio mockup (Change requirements/2026-11-30,
 # Mockup ZIP), with the photographed pack removed by Codex (blend-src/photo/plates/gen-<slug>/plate.png, prompts in
-# make.py), so the real 3D pack (src/lib/packs3d.ts) stands in the scene where the photographed one stood.
+# blender/codex_jobs.py), so the real 3D pack (src/lib/packs3d.ts) stands in the scene where the photographed one stood.
 #   - placement: the pack's outline in the original mockup (Vision subject lifting, the largest shape, so not the nuts)
 #     gives its centre across, its base and its height as shares of the frame -> plates.json, read by
 #     src/components/PackStage.tsx and handed to the 3D view;
