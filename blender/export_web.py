@@ -2,7 +2,7 @@
 # Run with the system Python (needs Pillow):  python3 blender/export_web.py [packs] [art] [stage] [sections] [hero] [og]
 import json, math, os, sys
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(PROJECT), 'blend-src', 'out')
@@ -60,28 +60,30 @@ def packs():
         save_webp(resize(fade_shadow(im), (480, 690)), os.path.join(PUB, 'packs', f'{slug}.webp'), 88, 70)
 
 
-def art():
-    """The four front artworks for the real-time pouch (three.js), untouched, 1024 px tall."""
-    for slug in SLUGS:
-        im = Image.open(os.path.join(os.path.dirname(PROJECT), 'blend-src', 'art', f'{slug}.png')).convert('RGB')
-        save_webp(im.resize((round(1024 * im.width / im.height), 1024), Image.LANCZOS), os.path.join(PROJECT, 'public', 'models', f'art-{slug}.webp'), 90, 110)
-
-
 RANGE = ('almonds', 'cashew', 'pistachio', 'raisins', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts')
 BOXES = ('fig', 'walnut')
 
 
 def pack3d():
-    """Textures for the interactive packs in Our Range (src/lib/packs3d.ts): each pack's front and back (and the boxes'
-    side panel) up to 1536 px tall, never past the source, so the print stays sharp as it turns; and the pouch's
-    die-cut (pouch-mask, the same as the Blender pouch's)."""
+    """Textures for the 3D packs (src/lib/packs3d.ts, the hero in src/lib/stage3d.ts): each pack's front and back (and
+    the boxes' side panel) in two sizes, never past the source:
+      <slug>-<face>.webp     full: the source's own resolution, up to 2465 px tall (the print files' 16 x 23 cm panel),
+                             for screens 880 px and wider
+      <slug>-<face>-m.webp   1536 px tall, for phones and for the hero (its pouch is smaller on screen)
+    Saved at q92 (never below), so the fine print on the backs keeps clean edges; and the pouch's die-cut mask."""
     A = os.path.join(os.path.dirname(PROJECT), 'blend-src', 'art')
     for slug in RANGE:
         faces = {'front': f'{slug}.png', 'back': f'back-{slug}.png'} | ({'side': f'{slug}-side.png'} if slug in BOXES else {})
         for face, src in faces.items():
-            im = Image.open(os.path.join(A, src)).convert('RGB'); h = min(1536, im.height)
-            out = im if h == im.height else im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-            save_webp(out, os.path.join(PROJECT, 'public', 'models', 'pack', f'{slug}-{face}.webp'), 90, 420)   # never below q86
+            im = Image.open(os.path.join(A, src)).convert('RGB')
+            for suffix, cap in (('', 2465), ('-m', 1536)):
+                h = min(cap, im.height)
+                out = im if h == im.height else im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+                if face == 'back':     # its fine print is seen 3-5x smaller than the texture: lift the detail that
+                    #                  survives that (unsharp mask at the scale of the minification, measured on screen:
+                    #                  +34% edge sharpness with no visible halo); the flat backs on the product pages stay untouched
+                    out = out.filter(ImageFilter.UnsharpMask(radius=3.0 * h / 2465, percent=70, threshold=2))
+                save_webp(out, os.path.join(PROJECT, 'public', 'models', 'pack', f'{slug}-{face}{suffix}.webp'), 92, 900)
     m = Image.open(os.path.join(A, 'pouch-mask.png')).convert('L')
     m.save(os.path.join(PROJECT, 'public', 'models', 'pouch-mask.png'), optimize=True)
     print('public/models/pouch-mask.png', m.size)

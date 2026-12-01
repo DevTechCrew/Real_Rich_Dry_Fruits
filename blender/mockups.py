@@ -45,7 +45,7 @@ POUCH_RADII = (28.0, 21.0)                                 # the pouch's corners
 NOTCH = (60.0, 7.0)                                        # tear notch: below the top edge, radius (when not seen)
 CREAM = np.array([250, 233, 205], np.float32) / 255       # the printed paper colour on the back panels
 WIDTHS = (640, 960, 1280)                                  # srcset widths, plus the full frame width
-FLAT_WIDTHS = (600, 1200)                                  # the flat front and back on the product page (capped at source)
+FLAT_WIDTHS = (600, 1200, 1714)                            # the flat front and back on the product page (capped at source)
 # mockups that still show the old packaging: the updated front (blender/pack_art.py) is printed on their pack instead
 UPDATED_FRONT = ('almonds', 'cashew', 'pistachio')
 lum = lambda a: a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
@@ -470,9 +470,10 @@ if __name__ == '__main__':
             print(f'{slug:14s} {side:5s}', ' '.join(kb))
         for side, name in (('front', f'{slug}.png'), ('back', f'back-{slug}.png')):   # the flat packaging, product page
             flat = Image.open(os.path.join(ART, name)).convert('RGB')
-            for w in FLAT_WIDTHS:
-                w = min(w, flat.width)                            # never upscaled
+            if flat.width > 1714:                                 # the PDF fronts: at the print files' 16 x 23 cm scale
+                flat = flat.resize((1714, round(1714 * flat.height / flat.width)), Image.LANCZOS)
+            for w in sorted({min(w, flat.width) for w in FLAT_WIDTHS}):   # never upscaled
                 save_webp(flat if w == flat.width else flat.resize((w, round(w * flat.height / flat.width)), Image.LANCZOS),
-                          os.path.join(PUB, 'packs', side, f'{slug}-{w}.webp'), 90)
-            flats[slug + '-' + side] = [min(w, flat.width) for w in FLAT_WIDTHS]
+                          os.path.join(PUB, 'packs', side, f'{slug}-{w}.webp'), 92)
+            flats[slug + '-' + side] = sorted({min(w, flat.width) for w in FLAT_WIDTHS})
     json.dump({'width': Wn, 'height': Hn, 'widths': list(WIDTHS) + [Wn], 'flat': flats}, open(os.path.join(PUB, 'mockups', 'frame.json'), 'w'))

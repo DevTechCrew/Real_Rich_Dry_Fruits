@@ -4,10 +4,13 @@
 // mockup scene (the Mockup ZIP photo with its pack removed) exactly where the photographed pack stood.
 //
 // One WebGL renderer serves every pack on the page (one GPU context however many packs there are): each pack has its
-// own 2D canvas, and the shared renderer draws that pack and copies the frame into it, always at least at 2x (so the
-// edges and the print stay crisp on any screen). A pack is drawn once, and again only while it turns or when its
-// canvas is resized, so a still page costs nothing. Packs far off screen give their textures back to the GPU (their
-// picture stays in the canvas; the art uploads again by itself the next time the pack is drawn).
+// own 2D canvas at the screen's own pixel density, and the shared renderer draws that pack supersampled (2x2 the
+// canvas's pixels) and scales the frame down into it with high-quality filtering, so the fine print on the backs keeps
+// clean, sharp edges. Textures match the screen: the source's full resolution (up to 2465 px tall) from 880 px wide up,
+// 1536 px on phones; they are decoded off the main thread (ImageBitmap) as soon as the page has loaded. A pack is first
+// drawn (its art sent to the GPU) in idle time when it comes within 1.5 screens of the viewport, and again only while
+// it turns or when its canvas is resized, so a still page costs nothing; packs far off screen give their textures back
+// to the GPU (their picture stays in the canvas; the art uploads again by itself the next time the pack is drawn).
 // Light and tone: the site's studio (as src/lib/stage3d.ts and blender/rr.py): warm key top left, cool fill right, a rim.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -27,7 +30,7 @@ type Hooks = { onReady: () => void; onTurned: (back: boolean) => void; onLost: (
 type View = {
   canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; pivot: THREE.Group; shadow: THREE.Mesh; height: number; place: Place;
   rest: number; yaw: number; from: number; to: number; t0: number; dur: number; turning: boolean; back: boolean; hooks: Hooks;
-  textures: THREE.Texture[]; ready: boolean; near: boolean;
+  textures: THREE.Texture[]; ready: boolean; near: boolean; drawn: boolean;
 };
 export type PackHandle = { turn: (back: boolean, instant?: boolean) => void; dispose: () => void };
 
@@ -38,11 +41,18 @@ let shared: {
 const loader = new GLTFLoader();
 const models = new Map<PackShape, Promise<THREE.Object3D>>();
 const texLoader = new THREE.TextureLoader();
+const bitmaps = typeof createImageBitmap === 'function'
+  ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' }) : null;
+/** Which texture set suits this screen: the full-resolution one from 880 px wide, the 1536 px one on phones. */
+const SET = () => (window.innerWidth >= 880 ? '' : '-m');
+const SS = 2;                                              // supersampling: 2x2 render pixels per canvas pixel
+const MAX_RENDER = 7.5e6;                                  // render pixels at most (big screens fall back towards 1.5x)
 let mask: Promise<THREE.Texture> | null = null;
 
-/** Samples the art a little finer than WebGL picks by itself, so the small print on the packs stays crisp. */
+/** Samples the art a mip level finer than WebGL picks by itself: with the 2x2 supersampling that averages it back, the
+ *  small print stays crisp without shimmering as the pack turns. */
 const crisp = (sh: { fragmentShader: string }) => {
-  sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )'));
+  sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -1.0 )'));
 };
 
 /** A soft contact shadow, a touch to the right (the scenes are lit from the left). */
@@ -69,7 +79,7 @@ function getShared() {
   light(0xfff0dc, 2.6, [-34, 42, 26]); light(0xe8efff, 0.5, [40, 14, 18]); light(0xfff6ea, 0.9, [10, 26, -36]);
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1.5, 1, 1000);
   renderer.domElement.addEventListener('webglcontextlost', () => { for (const v of shared?.views ?? []) v.hooks.onLost(); });
-  shared = { renderer, scene, camera, views: new Set(), raf: 0, bw: 0, bh: 0, aniso: Math.min(8, renderer.capabilities.getMaxAnisotropy()) };
+  shared = { renderer, scene, camera, views: new Set(), raf: 0, bw: 0, bh: 0, aniso: Math.min(16, renderer.capabilities.getMaxAnisotropy()) };
   return shared;
 }
 
@@ -77,22 +87,30 @@ const loadModel = (shape: PackShape) => {
   if (!models.has(shape)) models.set(shape, loader.loadAsync(`/models/${shape}.glb`).then(g => g.scene));
   return models.get(shape)!;
 };
-const loadTex = (url: string, color = true) => texLoader.loadAsync(url).then(t => {
-  t.flipY = false; t.anisotropy = getShared().aniso;                       // glTF UVs, so no flip
-  if (color) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-});
+const loadTex = (url: string, color = true): Promise<THREE.Texture> => {
+  const done = (t: THREE.Texture) => {
+    t.flipY = false; t.anisotropy = getShared().aniso;                      // glTF UVs, so no flip
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true; return t;
+  };
+  if (bitmaps) return bitmaps.loadAsync(url).then(b => done(new THREE.Texture(b as unknown as HTMLImageElement)))
+    .catch(() => texLoader.loadAsync(url).then(done));                     // decoded off the main thread, else as usual
+  return texLoader.loadAsync(url).then(done);
+};
 const loadMask = () => (mask ??= loadTex('/models/pouch-mask.png', false));
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/** Draws one pack into its own canvas, at least at 2x its size on screen. */
+/** Draws one pack into its own canvas: rendered at SS x the canvas's pixels (the screen's own density), then scaled
+ *  down into it with high-quality filtering. */
 function draw(v: View) {
   const s = getShared(); const { renderer, scene, camera } = s;
-  const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
-  const w = Math.round(v.canvas.clientWidth * scale), h = Math.round(v.canvas.clientHeight * scale);
-  if (!w || !h) return;
-  if (v.canvas.width !== w || v.canvas.height !== h) { v.canvas.width = w; v.canvas.height = h; }
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const cw = Math.round(v.canvas.clientWidth * dpr), ch = Math.round(v.canvas.clientHeight * dpr);
+  if (!cw || !ch) return;
+  const ss = Math.max(1.5, Math.min(SS, Math.sqrt(MAX_RENDER / (cw * ch))));
+  const w = Math.round(cw * ss), h = Math.round(ch * ss);
+  if (v.canvas.width !== cw || v.canvas.height !== ch) { v.canvas.width = cw; v.canvas.height = ch; }
   if (s.bw < w || s.bh < h) { s.bw = Math.max(s.bw, w); s.bh = Math.max(s.bh, h); renderer.setSize(s.bw, s.bh, false); }
   // framing: the pack fills place.fill of the frame's height, its base place.base of the way down, its centre at place.cx
   const { cx, base, fill } = v.place, aspect = w / h;
@@ -105,9 +123,10 @@ function draw(v: View) {
   renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
   renderer.render(scene, camera);
   scene.remove(v.pivot, v.shadow);
-  v.ctx.clearRect(0, 0, w, h);
-  v.ctx.imageSmoothingQuality = 'high';
-  v.ctx.drawImage(renderer.domElement, 0, s.bh - h, w, h, 0, 0, w, h);    // the GL viewport sits at the bottom left
+  v.ctx.clearRect(0, 0, cw, ch);
+  v.ctx.imageSmoothingEnabled = true; v.ctx.imageSmoothingQuality = 'high';
+  v.ctx.drawImage(renderer.domElement, 0, s.bh - h, w, h, 0, 0, cw, ch);  // the GL viewport sits at the bottom left
+  v.drawn = true;
   if (!v.near && !v.turning) v.textures.forEach(t => t.dispose());       // far off screen: give the GPU memory back
 }
 
@@ -132,15 +151,21 @@ export function mountPack(canvas: HTMLCanvasElement, slug: string, shape: PackSh
   // development only: ?packrest=<degrees> poses every pack at that turn (to check depth and art mid-turn in screenshots)
   const dev = process.env.NODE_ENV !== 'production' ? Number(new URLSearchParams(location.search).get('packrest') ?? NaN) : NaN;
   const v: View = { canvas, ctx, pivot: new THREE.Group(), shadow: blobShadow(shape === 'box' ? 25 : 22, shape === 'box' ? 11 : 8.5, 0.42), place,
-    height: 23, rest: VIEW.rest[shape], yaw: VIEW.rest[shape], from: VIEW.rest[shape], to: VIEW.rest[shape], t0: 0, dur: VIEW.turn, turning: false, back: false, hooks, textures: [], ready: false, near: true };
+    height: 23, rest: VIEW.rest[shape], yaw: VIEW.rest[shape], from: VIEW.rest[shape], to: VIEW.rest[shape], t0: 0, dur: VIEW.turn, turning: false, back: false, hooks, textures: [], ready: false, near: false, drawn: false };
   let disposed = false;
-  const ro = new ResizeObserver(() => { if (v.ready && !v.turning) draw(v); });
+  const ro = new ResizeObserver(() => { if (v.ready && v.drawn && !v.turning) draw(v); });
+  const first = () => {                                                  // the first draw, in idle time: then it shows
+    if (disposed || v.drawn || !v.ready) return;
+    draw(v); if (v.drawn) hooks.onReady();
+  };
   const io = new IntersectionObserver(([e]) => {                         // near the screen: keep the art on the GPU
     v.near = e.isIntersecting;
-    if (!v.near && v.ready && !v.turning) v.textures.forEach(t => t.dispose());
+    if (v.near && !v.drawn) ('requestIdleCallback' in window ? requestIdleCallback(first, { timeout: 250 }) : setTimeout(first, 50));
+    else if (!v.near && v.ready && !v.turning) v.textures.forEach(t => t.dispose());
   }, { rootMargin: '150% 0px' });
   const faces = shape === 'box' ? ['front', 'back', 'side'] : ['front', 'back'];
-  Promise.all([loadModel(shape), ...faces.map(f => loadTex(`/models/pack/${slug}-${f}.webp`)), shape === 'pouch' ? loadMask() : Promise.resolve(null)])
+  const set = SET();
+  Promise.all([loadModel(shape), ...faces.map(f => loadTex(`/models/pack/${slug}-${f}${set}.webp`)), shape === 'pouch' ? loadMask() : Promise.resolve(null)])
     .then(([src, ...rest]) => {
       if (disposed) { rest.forEach(t => (t as THREE.Texture | null)?.dispose()); return; }
       const maps = Object.fromEntries(faces.map((f, i) => [f, rest[i] as THREE.Texture]));
@@ -162,14 +187,14 @@ export function mountPack(canvas: HTMLCanvasElement, slug: string, shape: PackSh
       v.height = new THREE.Box3().setFromObject(model).max.y;
       v.pivot.add(model); s.views.add(v); v.ready = true;
       if (!Number.isNaN(dev)) v.yaw = dev;
-      ro.observe(canvas); io.observe(canvas); draw(v); hooks.onReady();
+      ro.observe(canvas); io.observe(canvas);                              // drawn (and shown) once near the screen
     })
     .catch(() => { if (!disposed) hooks.onLost(); });
   return {
     turn(back, instant = false) {
       if (!v.ready || back === v.back && !v.turning) return;
       v.back = back; v.from = v.yaw; v.to = v.rest + (back ? 180 : 0);
-      if (instant) { v.yaw = v.to; v.turning = false; draw(v); hooks.onTurned(back); return; }
+      if (instant) { v.yaw = v.to; v.turning = false; if (v.drawn) draw(v); hooks.onTurned(back); return; }
       v.t0 = performance.now(); v.dur = VIEW.turn * Math.abs(v.to - v.from) / 180; v.turning = true;
       if (!s.raf) s.raf = requestAnimationFrame(tick);
     },

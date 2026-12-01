@@ -9,7 +9,7 @@ import { whenSettled } from '@/lib/ready';
 //     (the Our Range scenes, the dry fruits, the crate, the flat lay, the showcase...). The Our Range 3D packs ready
 //     themselves at the same moment (components/PackStage.tsx).
 const HERO = ['/models/pouch.glb', '/models/pouch-mask.png',
-  ...['almonds', 'cashew', 'pistachio', 'raisins'].flatMap(s => [`/models/art-${s}.webp`, `/models/pack/${s}-back.webp`])];
+  ...['almonds', 'cashew', 'pistachio', 'raisins'].flatMap(s => [`/models/pack/${s}-front-m.webp`, `/models/pack/${s}-back-m.webp`])];
 
 export default function Preload() {
   useEffect(() => {

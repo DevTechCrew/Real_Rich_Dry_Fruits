@@ -36,16 +36,16 @@ const loadNut = (kind: NutKind, pose: number) => {         // the same cut-outs 
 let maskTex: Promise<THREE.Texture> | null = null;
 export const loadMask = () => (maskTex ??= new THREE.TextureLoader().loadAsync('/models/pouch-mask.png').then(t => { t.flipY = false; return t; }));
 const backs = new Map<string, Promise<THREE.Texture>>();
-/** Each pack's back art (blender/back_art.py, the same file the Our Range packs wear). */
+/** Each pack's back art (blender/back_art.py), 1536 px tall: the same art the Our Range packs wear. */
 const loadBack = (slug: string) => {
-  if (!backs.has(slug)) backs.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-back.webp`).then(t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t;
+  if (!backs.has(slug)) backs.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-back-m.webp`).then(t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 16; return t;
   }));
   return backs.get(slug)!;
 };
 const loadArt = (slug: string) => {
-  if (!arts.has(slug)) arts.set(slug, new THREE.TextureLoader().loadAsync(`/models/art-${slug}.webp`).then(t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; // glTF UVs, so no flip
+  if (!arts.has(slug)) arts.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-front-m.webp`).then(t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 16; return t; // glTF UVs, so no flip
   }));
   return arts.get(slug)!;
 };
