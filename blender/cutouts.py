@@ -94,8 +94,14 @@ def main():
             else:
                 save_webp(fit(im, 300), os.path.join(PUB, 'intro', f'{nut}.webp'), 88, 30)
 
-    # the promise band: one strip across the four rim-lit pieces, split in the gaps so they all share one height
-    photo = os.path.join(PHOTO, 'gen-dark', 'photo.png')
+    promise('gen-dark', 1)
+
+
+def promise(gen, first):
+    """The promise band (src/components/Levitas.tsx): one strip across four rim-lit pieces, split in the gaps so they
+    all share one height, written as studio/promise-<first>..<first+3>. gen-dark: almond, cashew, pistachio, raisin;
+    gen-dark-2 (Nov 2026, the other dry fruits of the range): black raisin, date, fig, walnut."""
+    photo = os.path.join(PHOTO, gen, 'photo.png')
     masks = sorted(lift(photo)[:4], key=lambda m: bbox(m)[0])
     img = np.asarray(Image.open(photo).convert('RGB'), np.float32) / 255
     union = np.max(masks, axis=0); boxes = [bbox(m) for m in masks]
@@ -110,9 +116,15 @@ def main():
     sizes = []
     for i in range(4):
         piece = strip.crop((cuts[i], top, cuts[i + 1], bottom))
-        save_webp(piece, os.path.join(PUB, 'studio', f'promise-{i + 1}.webp'), 86, 40); sizes.append(list(piece.size))
-    print('promise sizes (src/components/Levitas.tsx):', sizes)
+        bx = piece.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()   # trimmed to the piece, even margin,
+        m_ = round(0.04 * max(bx[2] - bx[0], bx[3] - bx[1]))                          # so every piece sizes alike
+        piece = piece.crop((max(0, bx[0] - m_), max(0, bx[1] - m_), min(piece.width, bx[2] + m_), min(piece.height, bx[3] + m_)))
+        save_webp(piece, os.path.join(PUB, 'studio', f'promise-{first + i}.webp'), 86, 40); sizes.append(list(piece.size))
+    print(f'promise-{first}..{first + 3} sizes (src/components/Levitas.tsx):', sizes)
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] == ['promise']:            # only the promise strips (Nov 2026)
+        promise('gen-dark', 1); promise('gen-dark-2', 5)
+    else:
+        main(); promise('gen-dark-2', 5)

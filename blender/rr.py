@@ -722,9 +722,20 @@ def spoon(name='spoon', loc=(0, 0, 0), rot_z=0.0):
 
 
 # ---------------------------------------------------------------- the 250 g stand-up pouch
-def mat_pouch_front(art_path, W=16.0, H=23.0, seal=0.7, top_seal=1.0):
+POUCH_MASK = os.path.join(WORK, 'art', 'pouch-mask.png')    # the die-cut: rounded corners, round tear notches (pack_art.py)
+
+
+def die_cut(m, uv):
+    """The pouch's die-cut outline as the material's alpha (white = film), so the art is cut, never squeezed."""
+    if os.path.exists(POUCH_MASK):
+        t = m.n('ShaderNodeTexImage'); t.image = bpy.data.images.load(POUCH_MASK, check_existing=True)
+        t.image.colorspace_settings.name = 'Non-Color'; t.interpolation = 'Linear'; t.extension = 'EXTEND'
+        m.link(uv, t.inputs['Vector']); m.link(t.outputs['Color'], m.bsdf.inputs['Alpha'])
+
+
+def mat_pouch_front(art_path, W=16.0, H=23.0, seal=0.7, top_seal=1.0, name='pouch_front'):
     """The client's front artwork, untouched, on a satin laminate. Only the heat seals get a crimp (bump only)."""
-    m = M('pouch_front')
+    m = M(name)
     tex = m.n('ShaderNodeTexImage'); tex.image = bpy.data.images.load(art_path); tex.interpolation = 'Cubic'; tex.extension = 'EXTEND'
     uv = m.n('ShaderNodeTexCoord').outputs['UV']; m.link(uv, tex.inputs['Vector'])
     m.link(tex.outputs['Color'], m.bsdf.inputs['Base Color'])
@@ -737,20 +748,27 @@ def mat_pouch_front(art_path, W=16.0, H=23.0, seal=0.7, top_seal=1.0):
     h = m.math('ADD', m.math('MULTIPLY', top, lines_top), m.math('MULTIPLY', m.math('MULTIPLY', side, m.math('SUBTRACT', 1.0, top)), lines_side))
     m.link(m.bump(h, strength=0.35, distance=0.004), m.bsdf.inputs['Normal'])
     m.set(Roughness=0.55, Specular_IOR_Level=0.32)                                  # soft-touch matte laminate
+    die_cut(m, uv)
     return m.mat
 
 
-def mat_pouch_back(hexcol='#F6E3C4'):
-    m = M('pouch_back')
+def mat_pouch_back(hexcol='#F6E3C4', art_path=None, W=16.0, H=23.0, seal=0.7, top_seal=1.0, name='pouch_back'):
+    """Plain film, or the client's back artwork (its UVs are mirrored in pouch(), so it reads the right way round)."""
+    if art_path:
+        return mat_pouch_front(art_path, W, H, seal, top_seal, name=name)
+    m = M(name)
     m.set(Base_Color=rgb(hexcol), Roughness=0.55, Specular_IOR_Level=0.32)
+    die_cut(m, m.n('ShaderNodeTexCoord').outputs['UV'])
     return m.mat
 
 
-def pouch(art_path, name='pouch', W=16.0, H=23.0, depth=2.6, seal=0.7, top_seal=1.0, seed=0, back_hex='#F6E3C4', res=(116, 176)):
+def pouch(art_path, name='pouch', W=16.0, H=23.0, depth=2.6, seal=0.7, top_seal=1.0, seed=0, back_hex='#F6E3C4', res=(116, 176), back_art=None):
     """A filled 16 x 23 cm stand-up pouch standing on z = 0, front facing -y.
     The artwork is mapped by film length, so it is never stretched: the film keeps its width, which pulls the side seals
     in where the pouch bulges, as on a real filled pouch. Heat seals, a zip line, tear notches, creases from the top
-    corners and the gentle lumps of nuts inside are modelled; the art itself is left exactly as supplied."""
+    corners and the gentle lumps of nuts inside are modelled; the art itself is left exactly as supplied.
+    Its outline is the client's zip pouch (Nov 2026 mockups): rounded corners and round tear notches, cut by the die-cut
+    mask (POUCH_MASK) on the front, the back and the edges alike."""
     rnd = random.Random(seed)
     off = Vector((rnd.random() * 50, rnd.random() * 50, rnd.random() * 50))
     Wb = W - 2 * seal                       # film width that bulges, between the side seals
@@ -827,7 +845,7 @@ def pouch(art_path, name='pouch', W=16.0, H=23.0, depth=2.6, seal=0.7, top_seal=
     front, back = [], []
     for j, v in enumerate(vs):
         D = depth * S(v); hw, cum = solve_row(D); z = zs[j]
-        notch = 0.45 * max(0.0, 1 - abs(z - z_notch) / 0.22)       # V-shaped tear notch in both side seals
+        notch = 0.0                                               # the tear notches are in the die-cut (POUCH_MASK)
         rf, rb = [], []
         for s_ in ss:
             if abs(s_) <= Wb / 2 + 1e-9:
@@ -845,8 +863,8 @@ def pouch(art_path, name='pouch', W=16.0, H=23.0, depth=2.6, seal=0.7, top_seal=
             wr = crease(x, z) * (0.35 + 0.65 * inside) if (z > z_top - 9 or z < 4) else 0.0
             if inside == 0:                                             # the flat seals are never perfectly flat
                 wr += 0.05 * noise.noise(Vector((x * 0.2, z * 0.35, 3.0)) + off)
-            yf = -(film + bulge + lumps + zip_ + wr)
-            yb = film + bulge * 0.96 + lumps * 0.6
+            yf = -(film + max(0.0, bulge + lumps + zip_ + wr))           # the two films never pass through each other
+            yb = film + max(0.0, bulge * 0.96 + lumps * 0.6)
             rf.append((bm.verts.new((x, yf, z)), ((sfilm + W / 2) / W, v)))
             rb.append((bm.verts.new((x, yb, z)), (1 - (sfilm + W / 2) / W, v)))
         front.append(rf); back.append(rb)
@@ -864,18 +882,57 @@ def pouch(art_path, name='pouch', W=16.0, H=23.0, depth=2.6, seal=0.7, top_seal=
             quad([a[0], b[0], c[0], d[0]], [a[1], b[1], c[1], d[1]], 0)
             a, b, c, d = back[j][i], back[j][i + 1], back[j + 1][i + 1], back[j + 1][i]
             quad([d[0], c[0], b[0], a[0]], [d[1], c[1], b[1], a[1]], 1)
-    strips = []
+    strips = []                             # the film's cut edges: the front's UVs, so the die-cut trims them too
+    F = lambda r, c: front[r][c][1]
     for i in range(C - 1):                  # bottom and top edges
-        strips.append(quad([back[0][i][0], back[0][i + 1][0], front[0][i + 1][0], front[0][i][0]], None, 1, False))
-        strips.append(quad([front[-1][i][0], front[-1][i + 1][0], back[-1][i + 1][0], back[-1][i][0]], None, 1, False))
+        strips.append(quad([back[0][i][0], back[0][i + 1][0], front[0][i + 1][0], front[0][i][0]], [F(0, i), F(0, i + 1), F(0, i + 1), F(0, i)], 2, False))
+        strips.append(quad([front[-1][i][0], front[-1][i + 1][0], back[-1][i + 1][0], back[-1][i][0]], [F(-1, i), F(-1, i + 1), F(-1, i + 1), F(-1, i)], 2, False))
     for j in range(R - 1):                  # side edges
-        strips.append(quad([front[j][0][0], front[j + 1][0][0], back[j + 1][0][0], back[j][0][0]], None, 1, False))
-        strips.append(quad([back[j][-1][0], back[j + 1][-1][0], front[j + 1][-1][0], front[j][-1][0]], None, 1, False))
+        strips.append(quad([front[j][0][0], front[j + 1][0][0], back[j + 1][0][0], back[j][0][0]], [F(j, 0), F(j + 1, 0), F(j + 1, 0), F(j, 0)], 2, False))
+        strips.append(quad([back[j][-1][0], back[j + 1][-1][0], front[j + 1][-1][0], front[j][-1][0]], [F(j, -1), F(j + 1, -1), F(j + 1, -1), F(j, -1)], 2, False))
     for f in strips:
         for e in f.edges:
             e.smooth = False
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    o = _to_object(bm, name, [mat_pouch_front(art_path, W, H, seal, top_seal), mat_pouch_back(back_hex)], smooth=None, subsurf=0)
+    o = _to_object(bm, name, [mat_pouch_front(art_path, W, H, seal, top_seal), mat_pouch_back(back_hex, back_art, W, H, seal, top_seal),
+                              mat_pouch_back(back_hex, name='pouch_edge')], smooth=None, subsurf=0)
+    return o
+
+
+BOX_SIZE = (16.0, 23.0, 7.0)                # the Fig and Walnut cartons in cm (pack_art.py rectifies their panels)
+BOX_BOARD = '#EDE3CF'                       # plain board, top and bottom
+
+
+def box_pack(front_art, back_art, side_art, name='box', size=BOX_SIZE, bevel=0.12):
+    """A folding carton standing on z = 0, front facing -y like the pouch: the client's front, back and side panels,
+    untouched, on satin board (the same side panel on both sides), plain board top and bottom.
+    Material slots: front, back, side, board."""
+    W, H, D = size
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
+    v = {k: bm.verts.new(p) for k, p in {
+        'a': (x0, y0, 0), 'b': (x1, y0, 0), 'c': (x1, y1, 0), 'd': (x0, y1, 0),
+        'e': (x0, y0, H), 'f': (x1, y0, H), 'g': (x1, y1, H), 'h': (x0, y1, H)}.items()}
+    def face(keys, mat, uvs=None):
+        f = bm.faces.new([v[k] for k in keys]); f.material_index = mat
+        for loop, uv in zip(f.loops, uvs or [(0, 0)] * 4):
+            loop[uvl].uv = uv
+    face('abfe', 0, [(0, 0), (1, 0), (1, 1), (0, 1)])    # front (-y)
+    face('dcgh', 1, [(1, 0), (0, 0), (0, 1), (1, 1)])    # back (+y), read from behind: +x is on the viewer's left
+    face('adhe', 2, [(1, 0), (0, 0), (0, 1), (1, 1)])    # left (-x): the panel's right edge meets the front
+    face('bcgf', 2, [(0, 0), (1, 0), (1, 1), (0, 1)])    # right (+x)
+    face('efgh', 3); face('abcd', 3)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for art, nm in ((front_art, 'box_front'), (back_art, 'box_back'), (side_art, 'box_side')):
+        m = M(nm); t = m.n('ShaderNodeTexImage'); t.image = bpy.data.images.load(art); t.interpolation = 'Cubic'; t.extension = 'EXTEND'
+        m.link(m.n('ShaderNodeTexCoord').outputs['UV'], t.inputs['Vector']); m.link(t.outputs['Color'], m.bsdf.inputs['Base Color'])
+        m.set(Roughness=0.6, Specular_IOR_Level=0.3); o.data.materials.append(m.mat)
+    board = M('box_board'); board.set(Base_Color=rgb(BOX_BOARD), Roughness=0.6, Specular_IOR_Level=0.3)
+    o.data.materials.append(board.mat)
+    bv = o.modifiers.new('bevel', 'BEVEL'); bv.width = bevel; bv.segments = 3; bv.limit_method = 'ANGLE'
+    o.modifiers.new('wn', 'WEIGHTED_NORMAL')
     return o
 
 

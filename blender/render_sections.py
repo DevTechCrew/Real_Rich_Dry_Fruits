@@ -1,8 +1,8 @@
 # Studio renders for the sections that had no pictures, in the shared studio (rr.py):
 #   icons    enamel-and-gold medallions for the icon cards (Why Real Rich, About values, Quality steps)
-#   crate    a wooden crate of pouches (bulk orders)
-#   lineup   the four packs in a gentle arc with their dry fruits (final call to action)
-#   flatlay  the packs and dry fruits from above on linen (Instagram)
+#   crate    a wooden crate of six of the range's pouches (bulk orders)
+#   lineup   six pouches of the range, one render each, laid out by the page (final call to action)
+#   flatlay  four of the range's pouches and their dry fruits from above on linen (Instagram)
 #   seal     the RR monogram in gold on a walnut plinth (About)
 #   pin      a gold map pin over a few dry fruits (Contact)
 #   footer   dry fruits resting on the footer's top edge
@@ -19,8 +19,6 @@ draft = '--draft' in args
 OUTD = os.path.join(rr.OUT, 'sections')
 SVG = os.path.join(rr.WORK, 'svg'); os.makedirs(SVG, exist_ok=True)
 ART = lambda slug: os.path.join(rr.WORK, 'art', f'{slug}.png')
-SLUGS = ('almonds', 'cashew', 'pistachio', 'raisins')
-KIND = {'almonds': 'almond', 'cashew': 'cashew', 'pistachio': 'pistachio', 'raisins': 'raisin'}
 EXPOSURE = 0.7
 
 # line icons on a 24 grid (the first four are the site's own "Why Real Rich" icons)
@@ -137,7 +135,7 @@ def crate():
         for y in (-D / 2, D / 2):
             plank('post', (3.0, 3.0, H), (x, y, H / 2), pine)
     plank('floor', (W, D, 1.2), (0, 0, 0.6), pine)
-    order = ['almonds', 'cashew', 'pistachio', 'raisins', 'almonds', 'cashew']
+    order = ['golden-raisin', 'mixed-nuts', 'black-raisin', 'almonds', 'cashew', 'pistachio']     # six of the range
     for i, (x, y, z, yaw, lean) in enumerate([(-14.5, 5, 1.8, 8, -10), (0, 6, 1.8, -3, -9), (14.5, 5, 1.8, -9, -11),
                                                (-14, -4, 1.2, 6, -6), (0.5, -3.5, 1.2, -2, -5), (14.5, -4, 1.2, -7, -7)]):
         p = rr.pouch(ART(order[i]), name=f'pouch{i}', seed=10 + i)
@@ -152,38 +150,42 @@ def crate():
     save('crate')
 
 
-# ---------------------------------------------------------------- the range in a gentle arc (final CTA)
+# ---------------------------------------------------------------- the range, one pack at a time (final CTA)
+# Each pouch alone, in the same frame, light and pose as the Our Range packs, so the page lays them out in a row that
+# reflows on small screens (src/app/page.tsx .showcase) instead of one wide image that shrinks to nothing on a phone.
+SHOWCASE = ('almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'mixed-nuts')
+
+
 def lineup():
-    setup(2400, 960)
-    for i, slug in enumerate(SLUGS):
-        x = (i - 1.5) * 19.0
-        p = rr.pouch(ART(slug), name=f'pouch{i}', seed=20 + i)
-        p.location = (x, abs(x) * 0.12, 0); p.rotation_euler = (0, 0, math.radians(-x * 0.55))
-    sc = rr.shadow_catcher(); rr.collider(sc, shape='BOX')
-    for i, slug in enumerate(SLUGS):
-        x = (i - 1.5) * 19.0; rnd = random.Random(i)
-        pts = [(x + rnd.uniform(-6, 6), -7 - rnd.uniform(0, 6)) for _ in range(5)]
-        rr.scatter(rr.variants(KIND[slug], n=3, seed=50 + i), pts, seed=60 + i)
-    rr.settle(50)
-    rr.camera((0, -150, 34), (0, 0, 10.5), lens=55)
-    rr.studio(target=(0, 0, 11), dist=3.6, key_shadow_only=True, hdri=None, hdri_strength=0.9)
-    save('lineup')
+    for i, slug in enumerate(SHOWCASE):
+        setup(900, 1300)
+        p = rr.pouch(ART(slug), name=f'pouch{i}', seed=3)
+        p.rotation_euler = (0, 0, math.radians(-12))
+        rr.shadow_catcher()
+        _, mx = rr.bounds(p)
+        frame = mx.z / 0.82; target = Vector((0, 0, mx.z + 0.05 * frame - frame / 2))
+        lens, elev = 85, math.radians(7); dist = frame / 2 / (18 / lens)
+        cam = rr.camera(target + Vector((0, -math.cos(elev), math.sin(elev))) * dist, tuple(target), lens=lens)
+        cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
+        rr.studio(target=(0, 0, mx.z * 0.5), dist=2.2, key_shadow_only=True, hdri=None, hdri_strength=0.9)
+        save(f'show-{slug}')
 
 
 # ---------------------------------------------------------------- from above, on linen (Instagram)
 def flatlay():
     setup(2400, 1200, transparent=False)
     rr.collider(rr.cloth(seed=11, size=(170, 120), res=(340, 240), lift=0.5))
-    for i, (x, y, yaw) in enumerate([(-24, 1.5, 14), (0, -2.5, -8), (24, 2, 10)]):      # three packs lying face up
-        p = rr.pouch(ART(SLUGS[i]), name=f'flat{i}', seed=30 + i, depth=1.5)
+    packs = ('almonds', 'golden-raisin', 'mixed-nuts', 'black-raisin')                  # four of the range, evenly spaced
+    for i, (slug, yaw) in enumerate(zip(packs, (7, -5, 6, -7))):
+        x, y = (i - 1.5) * 19.0, (1.2 if i % 2 else -1.2)
+        p = rr.pouch(ART(slug), name=f'flat{i}', seed=30 + i, depth=1.5)
         r = math.radians(yaw)                                                           # a lying pouch grows from its base edge,
         p.rotation_euler = (math.radians(-90), 0, r); p.location = (x + 11.5 * math.sin(r), y - 11.5 * math.cos(r), 1.7)   # so re-centre it
         rr.collider(p, shape='CONVEX_HULL')
-    b = rr.bowl(radius=6.5, height=3.8, loc=(37, 12, 0)); rr.collider(b)
-    rr.heap(rr.variants('raisin', n=3, seed=90), center=(37, 12, 1.2), radius=5.0, height=1.8, rounds=4, seed=91)
-    rnd = random.Random(7)
-    for i, (kind, cx, cy) in enumerate([('almond', -11, -15), ('cashew', 12, 14), ('pistachio', -37, 13), ('almond', 36, -13), ('cashew', -36, -14)]):
-        pts = [(cx + rnd.uniform(-4.5, 4.5), cy + rnd.uniform(-3, 3)) for _ in range(7)]
+    rnd = random.Random(7)                                                              # a few of each dry fruit between them
+    for i, (kind, cx, cy) in enumerate([('almond', -28.5, -17), ('raisin', -9.5, 17), ('cashew', 9.5, -17), ('pistachio', 28.5, 17),
+                                        ('cashew', -28.5, 17), ('pistachio', -9.5, -17), ('almond', 9.5, 17), ('raisin', 28.5, -17)]):
+        pts = [(cx + rnd.uniform(-4.5, 4.5), cy + rnd.uniform(-2.5, 2.5)) for _ in range(4)]
         rr.scatter(rr.variants(kind, n=3, seed=70 + i), pts, seed=80 + i)
     rr.settle(60)
     rr.camera((0, -4, 118), (0, 0, 0), lens=50)

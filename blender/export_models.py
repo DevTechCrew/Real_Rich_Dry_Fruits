@@ -1,5 +1,6 @@
 # Real-time 3D models for the site (three.js, src/lib/stage3d.ts), written to public/models/:
-#   pouch.glb     the 250 g pouch, low-poly; its front is plain white because each pack's art is loaded as a texture
+#   pouch.glb     the 250 g zip pouch; its faces are plain white because each pack's art is loaded as a texture
+#   box.glb       the Fig and Walnut carton, the same way
 #   art-*.webp    the four front artworks, untouched, 1024 px tall
 #   blender -b --factory-startup -P blender/export_models.py
 import os, sys, math
@@ -32,10 +33,27 @@ def export(objs, name):
 
 rr.reset(); rr.render_settings(64, 64, samples=16)
 
-# pouch: low-poly, the same shape as the pack renders (seed 3), white front for the art texture
-p = rr.pouch(os.path.join(rr.WORK, 'art', 'almonds.png'), name='pouch', seed=3, res=(28, 40))
-front = bpy.data.materials.new('front'); front.use_nodes = True
-fb = front.node_tree.nodes['Principled BSDF']; fb.inputs['Base Color'].default_value = (1, 1, 1, 1); fb.inputs['Roughness'].default_value = 0.55
-back = p.data.materials[1]; p.data.materials[0] = front
+
+def white(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (1, 1, 1, 1); b.inputs['Roughness'].default_value = 0.55
+    return m
+
+
+# pouch: the client's zip pouch (rr.pouch, seed 3: the shape of every pack render), fine enough for its bulge to read as
+# it turns. Materials front / back / edge, all plain white: each pack's art, back and the die-cut (models/pouch-mask.webp)
+# are loaded as textures by three.js (src/lib/packs3d.ts, src/lib/stage3d.ts).
+p = rr.pouch(os.path.join(rr.WORK, 'art', 'almonds.png'), name='pouch', seed=3, res=(48, 72))
+for i, n in enumerate(('front', 'back', 'edge')):
+    p.data.materials[i] = white(n)
 print('POUCH', len(p.data.polygons), 'faces')
 export([p], 'pouch.glb')
+
+# box: the Fig and Walnut carton (rr.box_pack); materials front / back / side / board
+art = lambda n: os.path.join(rr.WORK, 'art', n)
+b = rr.box_pack(art('fig.png'), art('back-fig.png'), art('fig-side.png'), name='box')
+for i, n in enumerate(('front', 'back', 'side')):
+    b.data.materials[i] = white(n)
+b.data.materials[3].name = 'board'
+print('BOX', len(b.data.polygons), 'faces')
+export([b], 'box.glb')

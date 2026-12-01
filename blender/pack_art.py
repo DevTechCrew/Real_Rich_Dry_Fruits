@@ -8,6 +8,9 @@
 #     them, trimmed to 16:23;
 #   - Fig, Walnut: the box photos, the front face rectified from its four corners (a perspective warp), 16 x 23.
 # Raisins and Mixed Nuts had no updated file: their PDFs (Available Info), page 1, untouched.
+# Also: the box side panels (rectified like the fronts) and the pouch's die-cut mask (pouch-mask.png: the client's zip
+# pouch outline as measured on the mockups: 0.8 cm top corners, 0.6 cm bottom corners, round tear notches 1.7 cm below
+# the top), used by the Blender pouch (rr.pouch) and the live 3D (three.js) alike.
 # Run with the project venv (PyMuPDF, Pillow):  python3 blender/pack_art.py
 import os, sys
 import numpy as np
@@ -26,6 +29,9 @@ FLAT = {'golden-raisin': 'Luxury Golden Raisin Packaging.png', 'black-raisin': '
 DATES = 'Real Rich Premium Dry Dates Pouch.png'
 BOXES = {'fig': 'fig box.jpeg', 'walnut': 'WhatsApp Image 2026-11-27 at 10.56.26.jpeg'}
 BOX_FACE = [(327, 118), (996, 170), (995, 1140), (327, 1172)]   # front face on both box photos, clockwise from top left
+BOX_SIDE = [(196, 182), (327, 118), (327, 1172), (196, 1142)]   # the left side panel
+BOX_DEPTH = 7.0                                            # cm (rr.BOX_SIZE)
+MASK = dict(W=16.0, H=23.0, px=40, top_r=0.8, bottom_r=0.6, notch_y=1.7, notch_r=0.25)
 SIZE = (1714, 2465)                                        # 16 x 23 at the print files' resolution
 
 
@@ -49,10 +55,27 @@ def dates():
     return face.crop((0, top, face.width, top + h))
 
 
-def box_front(name):
+def box_panel(name, quad, w, h=1472):
     from mockups import coeffs
-    im = Image.open(os.path.join(FB, name)).convert('RGB'); w, h = 1024, 1472
-    return im.transform((w, h), Image.PERSPECTIVE, coeffs([(0, 0), (w, 0), (w, h), (0, h)], BOX_FACE), Image.BICUBIC)
+    im = Image.open(os.path.join(FB, name)).convert('RGB')
+    return im.transform((w, h), Image.PERSPECTIVE, coeffs([(0, 0), (w, 0), (w, h), (0, h)], quad), Image.BICUBIC)
+
+
+def pouch_mask(ss=4):
+    """The die-cut in the pouch's UV space (16 x 23 cm film, 40 px/cm): white film, rounded corners and round tear
+    notches cut out, anti-aliased."""
+    from PIL import ImageDraw
+    k = MASK['px'] * ss; W, H = round(MASK['W'] * k), round(MASK['H'] * k)
+    im = Image.new('L', (W, H), 255); d = ImageDraw.Draw(im)
+    for r, top in ((MASK['top_r'] * k, True), (MASK['bottom_r'] * k, False)):
+        for left in (True, False):
+            cx = r if left else W - r; cy = r if top else H - r
+            x0, x1 = (0, cx) if left else (cx, W); y0, y1 = (0, cy) if top else (cy, H)
+            d.rectangle([x0, y0, x1, y1], fill=0); d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    ny, nr = MASK['notch_y'] * k, MASK['notch_r'] * k
+    for cx in (0, W):
+        d.ellipse([cx - nr, ny - nr, cx + nr, ny + nr], fill=0)
+    return im.resize((W // ss, H // ss), Image.LANCZOS)
 
 
 if __name__ == '__main__':
@@ -67,6 +90,8 @@ if __name__ == '__main__':
         out[slug] = to_16_23(Image.open(os.path.join(FB, name)).convert('RGB'))
     out['dates'] = dates()
     for slug, name in BOXES.items():
-        out[slug] = box_front(name)
+        out[slug] = box_panel(name, BOX_FACE, 1024)
+        out[f'{slug}-side'] = box_panel(name, BOX_SIDE, round(1472 * BOX_DEPTH / 23))
+    out['pouch-mask'] = pouch_mask()
     for slug, im in out.items():
         im.save(os.path.join(OUT, f'{slug}.png')); print(f'{slug:14s} {im.width} x {im.height}')

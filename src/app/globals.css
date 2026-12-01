@@ -455,15 +455,20 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .step-ic{width:64px;height:auto;flex:none;filter:drop-shadow(0 8px 8px rgba(43,30,22,.2))}
 .dark .step-ic{filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 .safety{display:flex;gap:20px;align-items:center}
-/* the four dry fruits float over the dark promise band, each on its own beat */
-.levitas{display:flex;align-items:center;justify-content:center;max-width:900px;margin:-12px auto 34px}
-.levitas img{height:auto;animation:levit 6.5s ease-in-out infinite;animation-delay:calc(var(--i) * -1.6s)}
-@keyframes levit{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(-3deg)}}
+/* the dry fruits of the range float over the dark promise band, each on its own beat: equal cells, one row of eight
+   (two rows of four on phones), each piece contained in its cell so long and round pieces read at one size */
+.levitas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);align-items:center;justify-items:center;max-width:900px;margin:-6px auto 38px}
+.levita{display:flex;align-items:center;justify-content:center;width:100%;max-width:92px;aspect-ratio:1/1}
+.levita img{max-width:100%;max-height:78%;width:auto;height:auto;animation:levit 6.5s ease-in-out infinite;animation-delay:calc(var(--i) * -0.8s)}
+@media(max-width:599px){.levitas{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;max-width:340px}.levita{max-width:68px}}
+@keyframes levit{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-3deg)}}
 .bulk-art{max-width:560px;margin-inline:auto}
 .ig-art{display:block;max-width:920px;margin:10px auto 26px;outline:1px solid var(--gold);outline-offset:10px;overflow:hidden}
 .ig-art img{display:block;width:100%;height:auto;transition:transform 1.2s var(--ease)}
 .ig-art:hover img{transform:scale(1.03)}
-.cta-art{max-width:1000px;margin:-10px auto 10px}
+.showcase{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,2vw,28px);max-width:1040px;margin:-6px auto 18px;align-items:end}
+.showcase img{display:block;width:100%;height:auto}
+@media(max-width:699px){.showcase{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;max-width:420px}}
 .page-hero{align-items:center}
 .seal-art{max-width:400px;margin-inline:auto}
 .contact-head{display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -471,7 +476,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 /* dry fruits resting on the footer's top edge */
 .ftr-nuts{position:absolute;right:5%;top:0;width:min(560px,64vw);height:auto;translate:0 -80%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.levitas img{animation:none}}
-.quality-levitas .levitas{margin:34px auto 0;max-width:760px}
+.quality-levitas .levitas{margin:34px auto 0}
 
 /* ================= Nov 2026 change request: packs in their studio mockups, front and back; product pages ================= */
 /* the mockup (components/PackMockup.tsx): front and back stacked in one fixed frame; the back fades in over the front,
@@ -486,12 +491,25 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .side-toggle button{font:500 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--espresso);background:none;border:0;min-height:34px;min-width:58px;padding:0 12px;cursor:pointer;transition:background-color .25s,color .25s}
 .side-toggle button:hover{background:rgba(232,217,192,.7)}
 .side-toggle button[aria-pressed=true]{background:var(--espresso);color:var(--ivory)}
-/* Our range rows: the mockup in place of the old photo + pack; its frame lifts its shadow on hover (no motion on the image) */
+/* Our range rows: each pack as its real 3D package on a soft studio backdrop (components/PackStage.tsx). The pack is
+   drawn by WebGL at the screen's density; the frame never moves, only the pack turns. */
 .prod-media{position:relative;width:100%;margin-inline:auto;max-width:520px}
 @media(min-width:880px){.prod-media{max-width:none}.prod:nth-of-type(even) .prod-media{order:2}}
-.prod-media .mock{box-shadow:0 18px 34px -26px rgba(43,30,22,.55);transition:box-shadow .45s var(--ease)}
-.prod:hover .prod-media .mock{box-shadow:0 26px 44px -24px rgba(43,30,22,.62)}
 .prod-media .image-index{z-index:2}
+.pack-stage{position:relative;aspect-ratio:3/2;cursor:pointer;overflow:hidden;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  background:radial-gradient(ellipse 58% 52% at 50% 44%,rgba(255,251,243,.6),rgba(255,251,243,0) 72%),
+    linear-gradient(180deg,#eddfc9 0%,#e7d4b8 71.5%,#dcc4a1 71.8%,#e4d0b0 84%,#dcc4a1 100%);
+  box-shadow:0 18px 34px -26px rgba(43,30,22,.55);transition:box-shadow .45s var(--ease)}
+.prod:hover .pack-stage{box-shadow:0 26px 44px -24px rgba(43,30,22,.62)}
+.pack-stage:focus-visible{box-shadow:0 0 0 2px var(--ivory),0 0 0 4px var(--gold)}
+.pack-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease}
+.pack-stage.is-3d .pack-canvas{opacity:1}
+.pack-flat{position:absolute;inset:7% 0 11%;display:grid;place-items:center}
+.pack-flat img{grid-area:1/1;height:100%;width:auto;max-width:100%;box-shadow:0 14px 22px -16px rgba(43,30,22,.55);transition:opacity .45s ease}
+.pack-flat img+img{opacity:0}
+.pack-stage[data-side=back] .pack-flat img:first-child{opacity:0}
+.pack-stage[data-side=back] .pack-flat img+img{opacity:1}
+.js .pack-stage.is-loading .pack-flat,.pack-stage.is-3d .pack-flat{visibility:hidden}
 .prod h3 .link{display:inline;min-height:0;font-size:inherit;color:inherit;background-position:left 92%}
 .prod h3 .link:hover{color:var(--walnut)}
 .prod-actions{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}

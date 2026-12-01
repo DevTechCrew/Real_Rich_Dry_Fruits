@@ -32,6 +32,9 @@ const loadNut = (kind: NutKind, pose: number) => {         // the same cut-outs 
   }));
   return nutArts.get(name)!;
 };
+/** The pouch's die-cut (rounded corners, round tear notches; blender/pack_art.py), the same as the Blender pouch's. */
+let maskTex: Promise<THREE.Texture> | null = null;
+export const loadMask = () => (maskTex ??= new THREE.TextureLoader().loadAsync('/models/pouch-mask.png').then(t => { t.flipY = false; return t; }));
 const loadArt = (slug: string) => {
   if (!arts.has(slug)) arts.set(slug, new THREE.TextureLoader().loadAsync(`/models/art-${slug}.webp`).then(t => {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; // glTF UVs, so no flip
@@ -155,7 +158,7 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
   canvas.addEventListener('webglcontextlost', hooks.onLost);
 
   const slug = opts.mode === 'hero' ? opts.spec.pouch.slug : opts.slug;
-  Promise.all([loadPouch(), loadArt(slug), opts.mode === 'hero' ? Promise.all(opts.spec.nuts.map(n => loadNut(n.kind, n.pose))) : Promise.resolve(null)]).then(([pouchSrc, art, nutSrc]) => {
+  Promise.all([loadPouch(), loadArt(slug), opts.mode === 'hero' ? Promise.all(opts.spec.nuts.map(n => loadNut(n.kind, n.pose))) : Promise.resolve(null), loadMask()]).then(([pouchSrc, art, nutSrc, mask]) => {
     if (disposed) return;
     const pouch = pouchSrc.clone(true);
     pouch.traverse(o => {
@@ -163,6 +166,8 @@ export function mountStage(canvas: HTMLCanvasElement, opts: StageOptions, hooks:
       const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(mt => {
         const s = (mt as THREE.MeshStandardMaterial).clone();
         if (s.name === 'front') { s.map = art; s.color.set(0xffffff); s.onBeforeCompile = crisp; fronts.push(s); }
+        else s.color.set(0xf6e3c4);                            // the plain back film and its cut edges
+        s.alphaMap = mask; s.alphaTest = 0.5; s.alphaToCoverage = true;   // the die-cut, anti-aliased by the MSAA
         s.roughness = 0.55; s.envMapIntensity = 1; return s;
       });
       m.material = Array.isArray(m.material) ? mats : mats[0];

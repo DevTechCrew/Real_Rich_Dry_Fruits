@@ -1,12 +1,15 @@
 import type { CSSProperties } from 'react';
-// The four dry fruits levitating, photographed rim-lit on black (blender/cutouts.py): one slice per nut, so each floats on its own beat.
-const slices: [number, number][] = [[391, 276], [365, 276], [364, 276], [365, 276]];
-const total = slices.reduce((a, [w]) => a + w, 0);
+// The dry fruits of the range levitating, photographed rim-lit on black (blender/cutouts.py promise): almond, cashew,
+// pistachio, raisin, then (Nov 2026) black raisin, date, fig and walnut. Each is trimmed to an even margin and shown in
+// an equal cell, so they read at one size: one row of eight on wide screens, two rows of four on phones. Each floats on
+// its own beat.
+const pieces: [number, number][] = [[379, 256], [350, 268], [350, 262], [350, 258], [341, 250], [382, 266], [347, 314], [356, 328]];
 export default function Levitas() {
   return (
-    <div className="levitas" aria-hidden="true">{slices.map(([w, h], i) => (
-      <img key={i} src={`/images/studio/promise-${i + 1}.webp`} alt="" width={w} height={h} loading="lazy" decoding="async"
-        style={{ width: `${(w / total) * 100}%`, '--i': i } as CSSProperties} />
+    <div className="levitas" aria-hidden="true">{pieces.map(([w, h], i) => (
+      <span key={i} className="levita" style={{ '--i': i } as CSSProperties}>
+        <img src={`/images/studio/promise-${i + 1}.webp`} alt="" width={w} height={h} loading="lazy" decoding="async" />
+      </span>
     ))}</div>
   );
 }

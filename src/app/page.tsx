@@ -16,6 +16,7 @@ import { generalMessage, waLink } from '@/lib/whatsapp';
 
 // Icon medallions: enamel and gold, rendered in Blender (blender/render_sections.py), public/images/studio/icons.
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const showcase = ['almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'mixed-nuts'].map(s => products.find(p => p.slug === s)!);
 const why = [
   { t: 'Hand-picked', d: 'Sorted by hand, piece by piece.', icon: 'hand-picked' },
   { t: 'Sourced from origin', d: 'Bought directly from where they grow.', icon: 'origin' },
@@ -75,7 +76,7 @@ export default function Home() {
       <div className="two" style={{ alignItems: 'center' }}>
         <div><h2>Buying in bulk?</h2><p className="muted">Retailers, shops, offices and caterers. Talk to us directly.</p>
           <p style={{ marginTop: 22 }}><Link className="btn ghost" href="/bulk-orders/">Bulk orders <ArrowRightIcon /></Link></p></div>
-        <img className="studio-art bulk-art" src="/images/studio/crate.webp" alt="Real Rich packs in a wooden crate" width={900} height={573} loading="lazy" decoding="async" />
+        <img className="studio-art bulk-art" src="/images/studio/crate.webp" alt="Real Rich packs in a wooden crate" width={900} height={572} loading="lazy" decoding="async" />
       </div>
     </Section>
 
@@ -93,7 +94,11 @@ export default function Home() {
     <Wave from="almond" to="ivory" />
 
     <Section center decor={<Blobs />}>
-      <img className="studio-art cta-art" src="/images/studio/lineup.webp" alt="The four Real Rich packs: almonds, cashew, pistachio and raisins" width={1400} height={499} loading="lazy" decoding="async" />
+      {/* Six of the range, each its own render in one frame and light (blender/render_sections.py lineup): one row on wide
+          screens, three by two on phones, every pack the same size */}
+      <div className="showcase" role="img" aria-label={`Real Rich packs: ${showcase.map(p => p.name).join(', ')}`}>
+        {showcase.map(p => <img key={p.slug} src={`/images/studio/show/${p.slug}.webp`} alt="" width={600} height={859} loading="lazy" decoding="async" />)}
+      </div>
       <h2>Want the price? Message us on WhatsApp.</h2>
       <div className="actions" style={{ justifyContent: 'center' }}>
         <WaButton className="btn big" href={waLink(generalMessage)} where="final_cta">Enquire on WhatsApp</WaButton>

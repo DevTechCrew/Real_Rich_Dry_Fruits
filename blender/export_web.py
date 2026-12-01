@@ -67,6 +67,26 @@ def art():
         save_webp(im.resize((round(1024 * im.width / im.height), 1024), Image.LANCZOS), os.path.join(PROJECT, 'public', 'models', f'art-{slug}.webp'), 90, 110)
 
 
+RANGE = ('almonds', 'cashew', 'pistachio', 'raisins', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts')
+BOXES = ('fig', 'walnut')
+
+
+def pack3d():
+    """Textures for the interactive packs in Our Range (src/lib/packs3d.ts): each pack's front and back (and the boxes'
+    side panel) up to 1536 px tall, never past the source, so the print stays sharp as it turns; and the pouch's
+    die-cut (pouch-mask, the same as the Blender pouch's)."""
+    A = os.path.join(os.path.dirname(PROJECT), 'blend-src', 'art')
+    for slug in RANGE:
+        faces = {'front': f'{slug}.png', 'back': f'back-{slug}.png'} | ({'side': f'{slug}-side.png'} if slug in BOXES else {})
+        for face, src in faces.items():
+            im = Image.open(os.path.join(A, src)).convert('RGB'); h = min(1536, im.height)
+            out = im if h == im.height else im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+            save_webp(out, os.path.join(PROJECT, 'public', 'models', 'pack', f'{slug}-{face}.webp'), 90, 420)   # never below q86
+    m = Image.open(os.path.join(A, 'pouch-mask.png')).convert('L')
+    m.save(os.path.join(PROJECT, 'public', 'models', 'pouch-mask.png'), optimize=True)
+    print('public/models/pouch-mask.png', m.size)
+
+
 def _cards(spec, W, H):
     """The hero's photographed nuts at t = 0, placed as src/lib/stage3d.ts draws them: cards facing the camera, so each
     one projects to its cut-out, scaled by distance and turned by its roll. Yields (depth, x, y, long side px, roll, name)."""
@@ -143,10 +163,18 @@ def sections():
         if f.startswith('icon-') and f.endswith('.png') and '_draft' not in f:
             im = _crop_object(src(f[:-4]), pad=0.02, keep_shadow=0)
             save_webp(resize(im, (160, round(160 * im.height / im.width))), dst(f'icons/{f[5:-4]}.webp'), 88, 20)
-    for name, width, budget in (('crate', 900, 120), ('lineup', 1400, 160), ('seal', 640, 70), ('pin', 480, 50), ('footer', 760, 50)):
+    for name, width, budget in (('crate', 900, 120), ('seal', 640, 70), ('pin', 480, 50), ('footer', 760, 50)):
         im = _crop_object(src(name))
         out = resize(im, (width, round(width * im.height / im.width))); sizes[name] = out.size
         save_webp(out, dst(f'{name}.webp'), 86, budget)
+    # the final call to action's showcase: each pouch alone, cropped to one common frame so they line up in the row
+    shows = sorted(f[5:-4] for f in os.listdir(os.path.join(OUT, 'sections')) if f.startswith('show-') and f.endswith('.png'))
+    crops = {k: _crop_object(src(f'show-{k}'), pad=0.03, keep_shadow=0.22) for k in shows}
+    cw = max(c.width for c in crops.values()); ch = max(c.height for c in crops.values())
+    for k, c in crops.items():
+        canvas = Image.new('RGBA', (cw, ch)); canvas.alpha_composite(c, ((cw - c.width) // 2, ch - c.height))   # one baseline
+        out = resize(canvas, (600, round(600 * ch / cw))); sizes[f'show-{k}'] = out.size
+        save_webp(out, dst(f'show/{k}.webp'), 88, 140)
     flat = src('flatlay').convert('RGB')
     save_webp(flat.resize((1400, 700), Image.LANCZOS), dst('flatlay.webp'), 82, 150); sizes['flatlay'] = (1400, 700)
     for f in sorted(os.listdir(dst('icons'))):
