@@ -64,6 +64,25 @@ RANGE = ('almonds', 'cashew', 'pistachio', 'raisins', 'golden-raisin', 'black-ra
 BOXES = ('fig', 'walnut')
 
 
+def avif_matched(master, webp_path, qualities=(64, 68, 72, 76, 80, 84, 88)):
+    """An AVIF next to a WebP, judged against the master it was made from: the lowest quality whose error on the
+    master's edges (its 10% strongest gradients: the print) is no worse than the WebP's own, kept only if 8%+ smaller."""
+    import io
+    L = lambda im: np.asarray(im.convert('L'), np.float32)
+    M = L(master); g = np.hypot(*np.gradient(M)); mask = g > np.percentile(g, 90)
+    err = lambda im: float(((L(im) - M)[mask] ** 2).mean())
+    bar = err(Image.open(webp_path)); size = os.path.getsize(webp_path); out = webp_path[:-5] + '.avif'
+    for q in qualities:
+        b = io.BytesIO(); master.save(b, 'AVIF', quality=q, speed=4); data = b.getvalue()
+        if err(Image.open(io.BytesIO(data))) <= bar:
+            if len(data) <= size * 0.92:
+                open(out, 'wb').write(data); print(f'{os.path.relpath(out, PROJECT):44s} q{q}  {size // 1024} -> {len(data) // 1024} KB (as sharp as the WebP)')
+                return
+            break
+    if os.path.exists(out): os.remove(out)
+    print(f'{os.path.relpath(out, PROJECT):44s} none (no smaller AVIF as sharp as the WebP)')
+
+
 def pack3d():
     """Textures for the 3D packs (src/lib/packs3d.ts, the hero in src/lib/stage3d.ts): each pack's front and back (and
     the boxes' side panel) in two sizes, never past the source:
@@ -83,7 +102,9 @@ def pack3d():
                     #                  survives that (unsharp mask at the scale of the minification, measured on screen:
                     #                  +34% edge sharpness with no visible halo); the flat backs on the product pages stay untouched
                     out = out.filter(ImageFilter.UnsharpMask(radius=3.0 * h / 2465, percent=70, threshold=2))
-                save_webp(out, os.path.join(PROJECT, 'public', 'models', 'pack', f'{slug}-{face}{suffix}.webp'), 92, 900)
+                dst_ = os.path.join(PROJECT, 'public', 'models', 'pack', f'{slug}-{face}{suffix}.webp')
+                save_webp(out, dst_, 92, 900)
+                avif_matched(out, dst_)
     m = Image.open(os.path.join(A, 'pouch-mask.png')).convert('L')
     m.save(os.path.join(PROJECT, 'public', 'models', 'pouch-mask.png'), optimize=True)
     print('public/models/pouch-mask.png', m.size)
@@ -170,6 +191,9 @@ def sections():
         width = width or im.width                                  # crate: at its full render size (sharp on 2x screens)
         out = im if width == im.width else resize(im, (width, round(width * im.height / im.width))); sizes[name] = out.size
         save_webp(out, dst(f'{name}.webp'), 86, budget)
+        if name == 'crate':                                        # smaller sizes for srcset (phones)
+            for w in (800, 1200):
+                save_webp(resize(out, (w, round(w * out.height / out.width))), dst(f'crate-{w}.webp'), 86, budget)
     # the final call to action's showcase: each pouch alone, cropped to one common frame so they line up in the row
     shows = sorted(f[5:-4] for f in os.listdir(os.path.join(OUT, 'sections')) if f.startswith('show-') and f.endswith('.png'))
     crops = {k: _crop_object(src(f'show-{k}'), pad=0.03, keep_shadow=0.22) for k in shows}
@@ -178,8 +202,11 @@ def sections():
         canvas = Image.new('RGBA', (cw, ch)); canvas.alpha_composite(c, ((cw - c.width) // 2, ch - c.height))   # one baseline
         out = resize(canvas, (600, round(600 * ch / cw))); sizes[f'show-{k}'] = out.size
         save_webp(out, dst(f'show/{k}.webp'), 88, 140)
+        save_webp(resize(out, (300, round(300 * out.height / out.width))), dst(f'show/{k}-300.webp'), 88, 60)
     flat = src('flatlay').convert('RGB')
     save_webp(flat, dst('flatlay.webp'), 88, 420); sizes['flatlay'] = flat.size     # full render size (2400 x 1200)
+    for w in (1200, 1800):                                                          # and smaller, for srcset
+        save_webp(flat.resize((w, w // 2), Image.LANCZOS), dst(f'flatlay-{w}.webp'), 88, 260)
     for f in sorted(os.listdir(dst('icons'))):
         sizes[f'icon-{f[:-5]}'] = Image.open(dst(f'icons/{f}')).size
     json.dump(sizes, open(os.path.join(OUT, 'sections', 'sizes.json'), 'w'), indent=1)   # for the img width/height attributes

@@ -1,0 +1,12 @@
+{
+  "headers": [
+    {
+      "source": "/(images|models)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=31536000" }]
+    },
+    {
+      "source": "/(logo|logo-mark|logo-wordmark|logo-light|og-image|icon-192|icon-512|apple-touch-icon|favicon-16|favicon-32)(.*).(png|svg)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=31536000" }]
+    }
+  ]
+}

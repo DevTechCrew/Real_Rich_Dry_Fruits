@@ -4,6 +4,7 @@ import { type Product, flatImage, packAlt } from '@/data/products';
 import type { PackHandle } from '@/lib/packs3d';
 import { whenSettled } from '@/lib/ready';
 import plates from '../../public/images/plates/plates.json';
+import Pic from './Pic';
 
 // An Our Range pack as an interactive 3D object (src/lib/packs3d.ts), standing in its own studio mockup scene (the
 // Mockup ZIP photo with its pack removed: blender/plates.py) exactly where the photographed pack stood. Front by
@@ -61,13 +62,15 @@ export default function PackStage({ p }: { p: Product }) {
     <div ref={box} className={`pack-stage is-${mode}`} data-side={side} role="button" tabIndex={0} aria-pressed={side === 'back'}
       aria-label={`${p.name} ${p.size} ${p.pack}, showing the ${side}. Press to turn it round.`}
       onClick={flip} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }}>
-      <img className="pack-scene" src={`/images/plates/${p.slug}-1536.webp`} srcSet={plates.widths.map(w => `/images/plates/${p.slug}-${w}.webp ${w}w`).join(', ')}
+      <Pic className="pack-scene" src={`/images/plates/${p.slug}-1536.webp`} srcSet={plates.widths.map(w => `/images/plates/${p.slug}-${w}.webp ${w}w`).join(', ')}
         sizes="(min-width: 1200px) 560px, (min-width: 880px) 46vw, (min-width: 600px) 520px, calc(100vw - 32px)" width={plates.width} height={plates.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <canvas ref={cv} className="pack-canvas" aria-hidden="true" />
-      <div className="pack-flat" aria-hidden={mode === '3d'} style={{ top: `${(at.base - at.fill) * 100}%`, height: `${at.fill * 100}%`, left: `${(at.cx - 0.5) * 100}%` }}>
-        <img src={f.src} srcSet={f.srcSet} sizes="(min-width: 880px) 22vw, 40vw" width={f.width} height={f.height} alt={packAlt(p)} decoding="async" loading="lazy" />
-        <img src={b.src} srcSet={b.srcSet} sizes="(min-width: 880px) 22vw, 40vw" width={b.width} height={b.height} alt={packAlt(p, 'back')} decoding="async" loading="lazy" />
-      </div>
+      {mode === 'flat' && (                                    /* only without 3D: never downloaded otherwise */
+        <div className="pack-flat" style={{ top: `${(at.base - at.fill) * 100}%`, height: `${at.fill * 100}%`, left: `${(at.cx - 0.5) * 100}%` }}>
+          <img src={f.src} srcSet={f.srcSet} sizes="(min-width: 880px) 22vw, 40vw" width={f.width} height={f.height} alt={packAlt(p)} decoding="async" />
+          <img src={b.src} srcSet={b.srcSet} sizes="(min-width: 880px) 22vw, 40vw" width={b.width} height={b.height} alt={packAlt(p, 'back')} decoding="async" />
+        </div>
+      )}
     </div>
   );
 }

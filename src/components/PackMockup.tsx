@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { type Product, type Side, mockup, packAlt } from '@/data/products';
+import Pic from './Pic';
 
 // A pack in its studio mockup, front and back (Nov 2026 change request). The two renders share one scene and one frame,
 // so revealing the back only changes the print on the pack: the back fades in over the front, and the card never moves.
@@ -19,9 +20,9 @@ export default function PackMockup({ p, sizes, href, eager = false, toggle = tru
   const f = mockup(p, 'front'), b = mockup(p, 'back');
   const images = (
     <>
-      <img className="mock-img" src={f.src} srcSet={f.srcSet} sizes={sizes} width={f.width} height={f.height}
+      <Pic className="mock-img" src={f.src} srcSet={f.srcSet} sizes={sizes} width={f.width} height={f.height}
         alt={packAlt(p)} aria-hidden={shown === 'back'} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
-      <img className="mock-img mock-back" src={b.src} srcSet={b.srcSet} sizes={sizes} width={b.width} height={b.height}
+      <Pic className="mock-img mock-back" src={b.src} srcSet={b.srcSet} sizes={sizes} width={b.width} height={b.height}
         alt={packAlt(p, 'back')} aria-hidden={shown === 'front'} loading="lazy" decoding="async" />
     </>
   );

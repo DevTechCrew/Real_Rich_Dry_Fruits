@@ -1,5 +1,5 @@
 :root{--ivory:#F7F2E8;--almond:#E8D9C0;--pistachio:#A9B98A;--walnut:#7A5A3C;--espresso:#2B1E16;--gold:#B8954A;
---serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+--serif:var(--font-serif),'Cormorant Garamond',Georgia,serif;--sans:var(--font-sans),'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--ivory);color:var(--espresso);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}

@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { bestOf } from './formats';
 
 export type PackShape = 'pouch' | 'box';
 /** Where a pack stands in its frame, as shares of the frame: its centre across, its base down, its height. */
@@ -87,7 +88,15 @@ const loadModel = (shape: PackShape) => {
   if (!models.has(shape)) models.set(shape, loader.loadAsync(`/models/${shape}.glb`).then(g => g.scene));
   return models.get(shape)!;
 };
-const loadTex = (url: string, color = true): Promise<THREE.Texture> => {
+/** Texture downloads go through one queue, a few at a time, in the order the packs ask (their order on the page), so
+ *  the packs near the top are ready first instead of all ten sharing the bandwidth. */
+const QUEUE: (() => void)[] = []; let active = 0; const LIMIT = 3;
+const queued = <T,>(job: () => Promise<T>) => new Promise<T>((resolve, reject) => {
+  const run = () => { active++; job().then(resolve, reject).finally(() => { active--; QUEUE.shift()?.(); }); };
+  if (active < LIMIT) run(); else QUEUE.push(run);
+});
+const loadTex = (url: string, color = true): Promise<THREE.Texture> => queued(() => bestOf(url).then(u => loadTexNow(u, color)));
+const loadTexNow = (url: string, color: boolean): Promise<THREE.Texture> => {
   const done = (t: THREE.Texture) => {
     t.flipY = false; t.anisotropy = getShared().aniso;                      // glTF UVs, so no flip
     if (color) t.colorSpace = THREE.SRGBColorSpace;

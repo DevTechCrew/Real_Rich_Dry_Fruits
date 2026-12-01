@@ -13,6 +13,7 @@ import { products } from '@/data/products';
 import { faq } from '@/data/faq';
 import { site } from '@/data/site';
 import { generalMessage, waLink } from '@/lib/whatsapp';
+import Pic from '@/components/Pic';
 
 // Icon medallions: enamel and gold, rendered in Blender (blender/render_sections.py), public/images/studio/icons.
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
@@ -76,7 +77,7 @@ export default function Home() {
       <div className="two" style={{ alignItems: 'center' }}>
         <div><h2>Buying in bulk?</h2><p className="muted">Retailers, shops, offices and caterers. Talk to us directly.</p>
           <p style={{ marginTop: 22 }}><Link className="btn ghost" href="/bulk-orders/">Bulk orders <ArrowRightIcon /></Link></p></div>
-        <img className="studio-art bulk-art" src="/images/studio/crate.webp" alt="Real Rich packs in a wooden crate" width={1600} height={1017} loading="lazy" decoding="async" />
+        <Pic className="studio-art bulk-art" src="/images/studio/crate.webp" srcSet="/images/studio/crate-800.webp 800w, /images/studio/crate-1200.webp 1200w, /images/studio/crate.webp 1600w" sizes="(min-width: 880px) 560px, calc(100vw - 32px)" alt="Real Rich packs in a wooden crate" width={1600} height={1017} loading="lazy" decoding="async" />
       </div>
     </Section>
 
@@ -85,7 +86,7 @@ export default function Home() {
     <Section tone="alt" center>
       <h2>On Instagram</h2>
       <a className="ig-art" href={site.instagram} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-        <img src="/images/studio/flatlay.webp" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
+        <Pic src="/images/studio/flatlay.webp" srcSet="/images/studio/flatlay-1200.webp 1200w, /images/studio/flatlay-1800.webp 1800w, /images/studio/flatlay.webp 2400w" sizes="(min-width: 960px) 920px, calc(100vw - 32px)" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
       </a>
       <a className="ig-btn" href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow Real Rich on Instagram"><InstagramIcon /></a>
       <p className="muted">{site.instagramHandle}</p>
@@ -97,7 +98,7 @@ export default function Home() {
       {/* Six of the range, each its own render in one frame and light (blender/render_sections.py lineup): one row on wide
           screens, three by two on phones, every pack the same size */}
       <div className="showcase" role="img" aria-label={`Real Rich packs: ${showcase.map(p => p.name).join(', ')}`}>
-        {showcase.map(p => <img key={p.slug} src={`/images/studio/show/${p.slug}.webp`} alt="" width={600} height={859} loading="lazy" decoding="async" />)}
+        {showcase.map(p => <Pic key={p.slug} src={`/images/studio/show/${p.slug}.webp`} srcSet={`/images/studio/show/${p.slug}-300.webp 300w, /images/studio/show/${p.slug}.webp 600w`} sizes="(min-width: 700px) 165px, 30vw" alt="" width={600} height={859} loading="lazy" decoding="async" />)}
       </div>
       <h2>Want the price? Message us on WhatsApp.</h2>
       <div className="actions" style={{ justifyContent: 'center' }}>

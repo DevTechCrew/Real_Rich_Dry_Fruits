@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import { Cormorant_Garamond, Inter } from 'next/font/google';
 import './globals.css';
 import './intro.css';
 import Intro from '@/components/Intro';
@@ -30,18 +31,19 @@ const schema = {
   ...(site.hours ? { openingHours: site.hours } : {}),
 };
 const ga = process.env.NEXT_PUBLIC_GA_ID;
+// Fonts are self-hosted by next/font (downloaded at build time, served from this site with the rest, preloaded, with a
+// size-matched fallback so nothing shifts as they arrive): no requests to Google, no render-blocking stylesheet.
+const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], display: 'swap', variable: '--font-serif' });
+const sans = Inter({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-sans' });
 // Runs before the first paint: the preloader plays on every full page load, reloads included (moving between pages
 // inside the site is not a reload, so it does not replay), and never for reduced motion.
 const boot = "(function(d){d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro');return}d.classList.add('intro-on','intro-hold')}catch(e){d.classList.add('no-intro')}})(document.documentElement)";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </head>
       <body>

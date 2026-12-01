@@ -7,6 +7,7 @@ import PackMockup from '@/components/PackMockup';
 import { products, mockup, flatImage, productPath, packAlt } from '@/data/products';
 import { productMessage, waLink } from '@/lib/whatsapp';
 import { site } from '@/data/site';
+import Pic from '@/components/Pic';
 
 // One page per product (Nov 2026 change request), built statically for every product in data/products.ts: the pack in
 // its mockup, front and back (hover, or the Front / Back switch), the flat packaging front and back, and the details
@@ -45,7 +46,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="pdp-flats">
             {(['front', 'back'] as const).map(side => { const f = flatImage(p, side); return (
               <a key={side} className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p, side)}, full size`}>
-                <img src={f.src} srcSet={f.srcSet} sizes="(min-width: 1200px) 300px, (min-width: 880px) 25vw, calc(50vw - 24px)" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
+                <Pic src={f.src} srcSet={f.srcSet} sizes="(min-width: 1200px) 300px, (min-width: 880px) 25vw, calc(50vw - 24px)" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
                 <span>{side === 'front' ? 'Front' : 'Back'}</span>
               </a>); })}
           </div>

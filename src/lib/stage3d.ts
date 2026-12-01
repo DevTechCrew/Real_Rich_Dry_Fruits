@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { bestOf } from './formats';
+import stageSpec from '@/data/stage.json';
 
 type V3 = [number, number, number];
 export type NutKind = 'almond' | 'cashew' | 'pistachio' | 'raisin';
@@ -38,13 +40,13 @@ export const loadMask = () => (maskTex ??= new THREE.TextureLoader().loadAsync('
 const backs = new Map<string, Promise<THREE.Texture>>();
 /** Each pack's back art (blender/back_art.py), 1536 px tall: the same art the Our Range packs wear. */
 const loadBack = (slug: string) => {
-  if (!backs.has(slug)) backs.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-back-m.webp`).then(t => {
+  if (!backs.has(slug)) backs.set(slug, bestOf(`/models/pack/${slug}-back-m.webp`).then(u => new THREE.TextureLoader().loadAsync(u)).then(t => {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 16; return t;
   }));
   return backs.get(slug)!;
 };
 const loadArt = (slug: string) => {
-  if (!arts.has(slug)) arts.set(slug, new THREE.TextureLoader().loadAsync(`/models/pack/${slug}-front-m.webp`).then(t => {
+  if (!arts.has(slug)) arts.set(slug, bestOf(`/models/pack/${slug}-front-m.webp`).then(u => new THREE.TextureLoader().loadAsync(u)).then(t => {
     t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 16; return t; // glTF UVs, so no flip
   }));
   return arts.get(slug)!;
@@ -64,6 +66,13 @@ function blobShadow(w: number, d: number, opacity: number) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.02; m.renderOrder = -1; m.userData.opacity = opacity;
   return m;
+}
+
+/** Starts every download the hero needs (the pouch, its die-cut, each cycled pack's front and back) into the same
+ *  caches the stage uses, so it is all ready the moment the preloader ends, and nothing is fetched twice. */
+export function warm() {
+  const slugs = (stageSpec as unknown as HeroSpec).cycle.slugs;
+  return Promise.all([loadPouch(), loadMask(), ...slugs.map(loadArt), ...slugs.map(loadBack)]).catch(() => {});
 }
 
 /** Mounts a live stage on `canvas`; returns a function that stops and frees it. Calls onReady once the first frame is drawn. */

@@ -2,21 +2,18 @@
 import { useEffect } from 'react';
 import { whenSettled } from '@/lib/ready';
 
-// Gets the whole page ready before the visitor scrolls to it (Dec 2026 change request):
-//   - while the preloader plays: the hero's live 3D (three.js and its module, the pouch, its die-cut, every cycled pack's
-//     front and back), fetched into the HTTP cache at low priority, so it takes over the moment the preloader ends;
+// Gets the whole page ready before the visitor scrolls to it:
+//   - while the preloader plays: the hero's live 3D (three.js, the pouch, its die-cut, every cycled pack's front and
+//     back), loaded straight into the hero's own caches (stage3d.warm), so it takes over the moment the preloader ends
+//     and nothing is downloaded twice;
 //   - once the page has loaded and the preloader is done: every image still waiting on loading="lazy" is fetched now
-//     (the Our Range scenes, the dry fruits, the crate, the flat lay, the showcase...). The Our Range 3D packs ready
-//     themselves at the same moment (components/PackStage.tsx).
-const HERO = ['/models/pouch.glb', '/models/pouch-mask.png',
-  ...['almonds', 'cashew', 'pistachio', 'raisins'].flatMap(s => [`/models/pack/${s}-front-m.webp`, `/models/pack/${s}-back-m.webp`])];
-
+//     (the Our Range scenes, the dry fruits, the crate, the flat lay, the showcase...); the Our Range 3D packs ready
+//     themselves at the same moment, top first (components/PackStage.tsx, lib/packs3d.ts).
 export default function Preload() {
   useEffect(() => {
-    import('@/lib/stage3d').catch(() => {});
-    for (const url of HERO) fetch(url, { priority: 'low' } as RequestInit).catch(() => {});
+    import('@/lib/stage3d').then(m => m.warm()).catch(() => {});
     whenSettled(() => {
-      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
+      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]:not([data-keep-lazy])').forEach(img => { img.loading = 'eager'; });
       import('@/lib/packs3d').catch(() => {});
     });
   }, []);
