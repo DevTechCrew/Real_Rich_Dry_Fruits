@@ -35,7 +35,7 @@ html.intro-on{overflow:hidden;scrollbar-gutter:stable}
 .ic-ring circle{fill:none;stroke:#C7A25B;stroke-width:1;transform:rotate(-90deg);transform-origin:150px 150px}
 .ic-ring1{stroke-dasharray:918;stroke-dashoffset:918;animation:icDraw 1s cubic-bezier(.65,0,.25,1) .12s forwards}
 .ic-ring2{stroke-opacity:.45;stroke-dasharray:679;stroke-dashoffset:679;animation:icDraw 1.05s cubic-bezier(.65,0,.25,1) .32s forwards}
-.ic-ring text{font:500 10px/1 Inter,system-ui,sans-serif;letter-spacing:.28em;fill:#8B6A45}
+.ic-ring text{font:500 10px/1 var(--sans);letter-spacing:.28em;fill:#8B6A45}
 .ic-ringtext{transform-origin:150px 150px;opacity:0;animation:icRingText 1.2s cubic-bezier(.2,.7,.2,1) .55s forwards}
 @keyframes icDraw{to{stroke-dashoffset:0}}
 @keyframes icRingText{from{opacity:0;transform:rotate(-55deg)}to{opacity:1;transform:none}}

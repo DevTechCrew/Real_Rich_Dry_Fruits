@@ -38,7 +38,7 @@ export function RotatingBadge() {
         <defs><path id="bc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
         <circle cx="60" cy="60" r="58" fill="#F7F2E8" stroke="#B8954A" strokeWidth="1" />
         <circle cx="60" cy="60" r="31" fill="none" stroke="#B8954A" strokeOpacity=".5" strokeWidth=".8" />
-        <text fontSize="9.5" letterSpacing="1.5" fill="#2B1E16" fontFamily="Inter, sans-serif"><textPath href="#bc" textLength="270" lengthAdjust="spacing">HAND-PICKED • PREMIUM DRY FRUITS • </textPath></text>
+        <text fontSize="9.5" letterSpacing="1.5" fill="#2B1E16" style={{ fontFamily: 'var(--sans)' }}><textPath href="#bc" textLength="270" lengthAdjust="spacing">HAND-PICKED • PREMIUM DRY FRUITS • </textPath></text>
       </svg>
       <img className="badge-logo" src="/logo-mark.png" alt="" width="274" height="241" />
     </div>

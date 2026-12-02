@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './intro.css';
 import Intro from '@/components/Intro';
@@ -31,17 +31,20 @@ const schema = {
   ...(site.hours ? { openingHours: site.hours } : {}),
 };
 const ga = process.env.NEXT_PUBLIC_GA_ID;
-// Fonts are self-hosted by next/font (downloaded at build time, served from this site with the rest, preloaded, with a
-// size-matched fallback so nothing shifts as they arrive): no requests to Google, no render-blocking stylesheet.
-const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], display: 'swap', variable: '--font-serif' });
-const sans = Inter({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-sans' });
+// Fonts are self-hosted from the repo (app/fonts), so the build never fetches anything: Google Fonts once answered a
+// production build with an unexpected file URL and failed it. They are the Latin subsets Google serves for Cormorant
+// Garamond and Inter (both SIL Open Font License 1.1), variable fonts covering the weights the site uses; every
+// character on the site is in this subset. next/font serves them with the build, preloads them and adds a size-matched
+// fallback so nothing shifts as they arrive. Name them in CSS only through var(--serif) / var(--sans).
+const cormorant = localFont({ src: './fonts/cormorant-garamond-latin.woff2', weight: '500 600', style: 'normal', display: 'swap', variable: '--font-serif', adjustFontFallback: 'Times New Roman' });
+const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '400 500', style: 'normal', display: 'swap', variable: '--font-sans', adjustFontFallback: 'Arial' });
 // Runs before the first paint: the preloader plays on every full page load, reloads included (moving between pages
 // inside the site is not a reload, so it does not replay), and never for reduced motion.
 const boot = "(function(d){d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro');return}d.classList.add('intro-on','intro-hold')}catch(e){d.classList.add('no-intro')}})(document.documentElement)";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
