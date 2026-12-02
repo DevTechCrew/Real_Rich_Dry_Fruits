@@ -186,7 +186,7 @@ def sections():
         if f.startswith('icon-') and f.endswith('.png') and '_draft' not in f:
             im = _crop_object(src(f[:-4]), pad=0.02, keep_shadow=0)
             save_webp(resize(im, (160, round(160 * im.height / im.width))), dst(f'icons/{f[5:-4]}.webp'), 88, 20)
-    for name, width, budget in (('crate', 0, 260), ('seal', 640, 70), ('pin', 480, 50), ('footer', 760, 50)):
+    for name, width, budget in (('crate', 0, 260), ('seal', 640, 70), ('pin', 480, 50), ('footer', 1520, 90)):
         im = _crop_object(src(name))
         width = width or im.width                                  # crate: at its full render size (sharp on 2x screens)
         out = im if width == im.width else resize(im, (width, round(width * im.height / im.width))); sizes[name] = out.size

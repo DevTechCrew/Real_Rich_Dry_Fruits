@@ -8,7 +8,9 @@ import WaButton from './WaButton';
 export default function Footer() {
   return (
     <footer className="ftr">
-      <img className="ftr-nuts" src="/images/studio/footer.webp" alt="" aria-hidden="true" width={760} height={80} loading="lazy" decoding="async" />
+      {/* the footer's own wave edge, drawn over the bottom of whatever section ends the page: the same on every page */}
+      <div className="ftr-wave" aria-hidden="true" />
+      <img className="ftr-nuts" src="/images/studio/footer.webp" alt="" aria-hidden="true" width={1520} height={160} loading="lazy" decoding="async" />
       <div className="wrap">
         <div>
           <img className="ftr-logo" src="/logo-light.png" alt="Real Rich Dry Fruits" width="200" height="133" />

@@ -196,7 +196,10 @@ export function mountPack(canvas: HTMLCanvasElement, slug: string, shape: PackSh
       v.height = new THREE.Box3().setFromObject(model).max.y;
       v.pivot.add(model); s.views.add(v); v.ready = true;
       if (!Number.isNaN(dev)) v.yaw = dev;
-      ro.observe(canvas); io.observe(canvas);                              // drawn (and shown) once near the screen
+      ro.observe(canvas); io.observe(canvas);
+      // drawn (and shown) as soon as its art is in, in idle time, near the screen or not: no pack ever shows its scene
+      // empty while scrolling; a pack far off screen releases its textures right after (draw does that)
+      ('requestIdleCallback' in window ? requestIdleCallback(first, { timeout: 400 }) : setTimeout(first, 50));
     })
     .catch(() => { if (!disposed) hooks.onLost(); });
   return {

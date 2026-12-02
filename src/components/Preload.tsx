@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { whenSettled } from '@/lib/ready';
 
 // Gets the whole page ready before the visitor scrolls to it:
@@ -10,12 +11,14 @@ import { whenSettled } from '@/lib/ready';
 //     (the Our Range scenes, the dry fruits, the crate, the flat lay, the showcase...); the Our Range 3D packs ready
 //     themselves at the same moment, top first (components/PackStage.tsx, lib/packs3d.ts).
 export default function Preload() {
+  const path = usePathname();
   useEffect(() => {
-    import('@/lib/stage3d').then(m => m.warm()).catch(() => {});
+    const home = path === '/';                             // the 3D (hero, Our range) is on Home only
+    if (home) import('@/lib/stage3d').then(m => m.warm()).catch(() => {});
     whenSettled(() => {
       document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]:not([data-keep-lazy])').forEach(img => { img.loading = 'eager'; });
-      import('@/lib/packs3d').catch(() => {});
+      if (home) import('@/lib/packs3d').catch(() => {});
     });
-  }, []);
+  }, [path]);
   return null;
 }

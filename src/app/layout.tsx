@@ -12,7 +12,7 @@ import Interactions from '@/components/Interactions';
 import Preload from '@/components/Preload';
 import { site, noindex } from '@/data/site';
 
-const desc = 'Hand-picked, premium dry fruits from Khandwa, Madhya Pradesh. Almonds, Cashew, Pistachio and Raisins. Message for price.';
+const desc = 'Hand-picked, premium dry fruits from Khandwa, Madhya Pradesh: almonds, cashews, pistachios, raisins, dates, figs, walnuts and mixed nuts. Message for price.';
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: 'Premium Dry Fruits in Khandwa | Real Rich Dry Fruits', template: '%s | Real Rich Dry Fruits' },

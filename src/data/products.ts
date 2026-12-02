@@ -9,7 +9,9 @@ export type Product = {
 // boxes and pouches stand at the same scale and place (blender/mockups.py -> /public/images/mockups). The backs are
 // the client's back panels (blender/back_art.py): Almond, Cashew and Pistachio their own, every other product the almond
 // back with only its name (and, for Fig and Walnut, the 500 g weight) changed, as the change request asks.
-// originPhoto/origin: the origin cards on Quality (/public/images/origins); only the first four have confirmed origins.
+// originPhoto/origin: the origin cards on Quality (/public/images/origins). The first four were confirmed by the client
+// (Oct 2026); the other six (Dec 2026) are the main sources found in Indian trade and agricultural data (ICAR, APEDA,
+// trade statistics): confirm them with the client.
 // Copy is draft.
 export const products: Product[] = [
   { slug: 'almonds', name: 'Almonds', hindi: 'Badam', size: '250 g', pack: 'pouch', wa: 'Almonds', originPhoto: '/images/origins/almonds.webp',
@@ -24,18 +26,24 @@ export const products: Product[] = [
   { slug: 'raisins', name: 'Raisins', hindi: 'Kishmish', size: '250 g', pack: 'pouch', wa: 'Raisins', originPhoto: '/images/origins/raisins.webp',
     blurb: 'Soft, juicy and honey-sweet. Even in size and never sticky or hard.',
     origin: 'Nashik and Sangli (Maharashtra), Afghanistan' },
-  { slug: 'golden-raisin', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin',
-    blurb: 'Long, golden and naturally sweet, with a soft, juicy bite. Seedless and even in size.' },
-  { slug: 'black-raisin', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin',
-    blurb: 'Deep, dark and richly sweet, with a gentle tang. Seedless, plump and soft.' },
-  { slug: 'dates', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates',
-    blurb: 'Caramel-sweet and satisfying, with a soft, chewy bite. Plump dates with a natural sheen.' },
-  { slug: 'fig', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig',
-    blurb: 'Honey-sweet and chewy, with the gentle crunch of tiny seeds. Whole figs, soft and wholesome.' },
-  { slug: 'walnut', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut',
-    blurb: 'Mild, buttery and gently earthy. Light golden kernels with a crisp, fresh bite.' },
-  { slug: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts',
-    blurb: 'Almonds, cashews, pistachios and raisins together: a handful of everything we do best.' },
+  { slug: 'golden-raisin', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin', originPhoto: '/images/origins/golden-raisin.webp',
+    blurb: 'Long, golden and naturally sweet, with a soft, juicy bite. Seedless and even in size.',
+    origin: 'Nashik and Sangli (Maharashtra), Kandahar (Afghanistan)' },
+  { slug: 'black-raisin', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin', originPhoto: '/images/origins/black-raisin.webp',
+    blurb: 'Deep, dark and richly sweet, with a gentle tang. Seedless, plump and soft.',
+    origin: 'Sangli and Nashik (Maharashtra), Vijayapura (Karnataka)' },
+  { slug: 'dates', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates', originPhoto: '/images/origins/dates.webp',
+    blurb: 'Caramel-sweet and satisfying, with a soft, chewy bite. Plump dates with a natural sheen.',
+    origin: 'United Arab Emirates, Iran, Saudi Arabia' },
+  { slug: 'fig', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig', originPhoto: '/images/origins/fig.webp',
+    blurb: 'Honey-sweet and chewy, with the gentle crunch of tiny seeds. Whole figs, soft and wholesome.',
+    origin: 'Afghanistan, Turkey, Iran' },
+  { slug: 'walnut', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut', originPhoto: '/images/origins/walnut.webp',
+    blurb: 'Mild, buttery and gently earthy. Light golden kernels with a crisp, fresh bite.',
+    origin: 'Jammu and Kashmir, Chile, California (USA)' },
+  { slug: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts', originPhoto: '/images/origins/mixed-nuts.webp',
+    blurb: 'Almonds, cashews, pistachios and raisins together: a handful of everything we do best.',
+    origin: 'A blend of our almonds, cashews, pistachios and raisins, each from its own origin' },
 ];
 
 /** The shared mockup frame (blender/mockups.py): its size and the widths each image is exported at. */

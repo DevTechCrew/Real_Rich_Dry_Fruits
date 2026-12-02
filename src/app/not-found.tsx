@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Section from '@/components/Section';
+export const metadata: Metadata = { title: 'Page not found', description: 'This page is not here. Browse the Real Rich range of premium dry fruits from Khandwa.', robots: { index: false } };
 export default function NotFound() {
   return (
     <Section center>

@@ -21,6 +21,11 @@ export default function Header() {
     on(); window.addEventListener('scroll', on, { passive: true });
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
+  useEffect(() => {                                        // Escape closes the open menu, focus back on its button
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); ref.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus(); } };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+  }, [open]);
   return (
     <header ref={ref} className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="announcement"><span>PREMIUM DRY FRUITS</span><SparkIcon className="ic announcement-dot" /><span>ROOTED IN KHANDWA, MADHYA PRADESH</span></div>

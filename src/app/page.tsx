@@ -94,15 +94,18 @@ export default function Home() {
 
     <Wave from="almond" to="ivory" />
 
-    <Section center decor={<Blobs />}>
-      {/* Six of the range, each its own render in one frame and light (blender/render_sections.py lineup): one row on wide
-          screens, three by two on phones, every pack the same size */}
-      <div className="showcase" role="img" aria-label={`Real Rich packs: ${showcase.map(p => p.name).join(', ')}`}>
-        {showcase.map(p => <Pic key={p.slug} src={`/images/studio/show/${p.slug}.webp`} srcSet={`/images/studio/show/${p.slug}-300.webp 300w, /images/studio/show/${p.slug}.webp 600w`} sizes="(min-width: 700px) 165px, 30vw" alt="" width={600} height={859} loading="lazy" decoding="async" />)}
-      </div>
-      <h2>Want the price? Message us on WhatsApp.</h2>
-      <div className="actions" style={{ justifyContent: 'center' }}>
-        <WaButton className="btn big" href={waLink(generalMessage)} where="final_cta">Enquire on WhatsApp</WaButton>
+    {/* The final call to action: six of the range in one row (each its own render in one frame and light:
+        blender/render_sections.py lineup) on a soft warm light, then the ask. Three by two on phones. */}
+    <Section center>
+      <div className="cta">
+        <div className="showcase" role="img" aria-label={`Real Rich packs: ${showcase.map(p => p.name).join(', ')}`}>
+          {showcase.map(p => <Pic key={p.slug} src={`/images/studio/show/${p.slug}.webp`} srcSet={`/images/studio/show/${p.slug}-300.webp 300w, /images/studio/show/${p.slug}.webp 600w`} sizes="(min-width: 700px) 150px, 30vw" alt="" width={600} height={859} loading="lazy" decoding="async" />)}
+        </div>
+        <h2>Want the price? Message us on WhatsApp.</h2>
+        <p className="muted cta-sub">Tell us what you need and how much, and we will reply with today&apos;s price.</p>
+        <div className="actions" style={{ justifyContent: 'center' }}>
+          <WaButton className="btn big" href={waLink(generalMessage)} where="final_cta">Enquire on WhatsApp</WaButton>
+        </div>
       </div>
     </Section>
 
