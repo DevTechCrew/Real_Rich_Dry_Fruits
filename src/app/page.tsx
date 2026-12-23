@@ -1,121 +1,104 @@
 import Link from 'next/link';
-import Stage3D from '@/components/Stage3D';
-import Levitas from '@/components/Levitas';
-import stage from '@/data/stage.json';
-import type { HeroSpec } from '@/lib/stage3d';
-import Marquee from '@/components/Marquee';
-import Section from '@/components/Section';
-import ProductRow from '@/components/ProductRow';
-import { Blobs, FloatingNuts, ParallaxNut, RotatingBadge, SplitWords, Wave } from '@/components/Effects';
+import styles from './home.module.css';
+import { Range, QualitySteps } from './HomeSections';
 import WaButton from '@/components/WaButton';
+import EnquiryForm from '@/components/EnquiryForm';
+import Pic from '@/components/Pic';
 import { ArrowRightIcon, InstagramIcon } from '@/components/Icons';
-import { products } from '@/data/products';
+import { products, productPath } from '@/data/products';
 import { faq } from '@/data/faq';
 import { site } from '@/data/site';
 import { generalMessage, waLink } from '@/lib/whatsapp';
-import Pic from '@/components/Pic';
 
-// Icon medallions: enamel and gold, rendered in Blender (blender/render_sections.py), public/images/studio/icons.
+// Home (Dec 2026 change request: a premium editorial page in place of the 3D hero and the alternating product rows).
+//   1 the photographic hero: forest green, the mixed-nuts bowl on the right blended into it
+//   2 Rooted in Khandwa: the espresso heritage band
+//   3 Our range: filters, the numbered list and the spotlight with the Pouch / Jar switch, the 5 x 2 photo grid
+//     (HomeSections.tsx, client)
+//   4 Three harvests: almonds, cashew and pistachio in arched photographs, each to its product page
+//   5 Our quality: the four steps (HomeSections.tsx, client)
+//   6 Questions (the site's FAQ, with its structured data) beside the WhatsApp enquiry form
+// Styles: home.module.css. Header, footer, the preloader and the floating buttons are the site's (layout.tsx).
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
-const showcase = ['almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'mixed-nuts'].map(s => products.find(p => p.slug === s)!);
-const why = [
-  { t: 'Hand-picked', d: 'Sorted by hand, piece by piece.', icon: 'hand-picked' },
-  { t: 'Sourced from origin', d: 'Bought directly from where they grow.', icon: 'origin' },
-  { t: 'Premium grade only', d: 'Only the best size and quality makes the pack.', icon: 'premium' },
-  { t: 'Packed fresh', d: 'Sealed to keep the crunch and aroma.', icon: 'fresh' },
-];
+const bySlug = (s: string) => products.find(p => p.slug === s)!;
+const mixed = bySlug('mixed-nuts');
+const harvests = ['almonds', 'cashew', 'pistachio'].map(bySlug);
+const firstSentence = (t: string) => t.split(/(?<=\.)\s+/)[0];
 
 export default function Home() {
-  return (<>
-    <section className="hero"><Blobs /><FloatingNuts /><div className="wrap">
-      <div className="hero-copy">
-        <h1 aria-label={site.tagline}><SplitWords text={site.tagline} /></h1>
-        <hr className="rule" />
-        <p className="lead">{site.subline}</p>
-        <div className="actions">
-          <a className="btn" href="#range">See our range <ArrowRightIcon /></a>
-          <WaButton className="btn ghost" href={waLink(generalMessage)} where="hero">Enquire on WhatsApp</WaButton>
+  return (
+    <div className={styles.home}>
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <div className={`wrap ${styles.heroWrap}`}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>Khandwa, India</p>
+            <h1 id="hero-title" className={styles.heroTitle}>Hand-picked<br /> nuts <em>&amp; dry fruits</em></h1>
+            <p className={styles.heroText}>From buttery cashews to golden raisins, each batch is sorted by hand and sealed fresh.</p>
+            <div className={styles.heroActions}>
+              <a className={styles.ctaGold} href="#range">Explore the range <ArrowRightIcon /></a>
+              <WaButton className={styles.ctaWa} href={waLink(generalMessage)} where="hero">Enquire on WhatsApp</WaButton>
+            </div>
+          </div>
         </div>
-      </div>
-      {/* Live 3D: the real pack with the four dry fruits circling it. Turns toward the pointer; drag to spin it. Every few seconds it spins round to the next pack. */}
-      <div className="hero-stage">
-        <Stage3D opts={{ mode: 'hero', spec: stage as unknown as HeroSpec }} poster="/images/photos/hero-stage.webp" width={1200} height={960} eager interactWith=".hero"
-          alt="A Real Rich almonds pack floating among almonds, cashews, pistachios and raisins" />
-        <RotatingBadge />
-      </div>
-    </div></section>
-
-    <Marquee />
-
-    {/* The only product listing on the site, one product per row. "See our range" scrolls here */}
-    <Section id="range" tone="alt" decor={<><ParallaxNut n="almond-2" side="l" top="10%" size={70} speed={0.12} /><ParallaxNut n="cashew-3" side="r" top="64%" size={66} speed={-0.1} /></>}>
-      <h2>Our range</h2>
-      {products.map((p, i) => <ProductRow key={p.slug} p={p} index={i} />)}
-      <p style={{ marginTop: 8 }}><Link className="link" href="/bulk-orders/">Need bulk quantity? <ArrowRightIcon /></Link></p>
-    </Section>
-
-    <Wave from="almond" to="ivory" />
-
-    <Section decor={<><ParallaxNut n="pistachio-3" side="l" top="18%" size={68} speed={0.15} /><ParallaxNut n="raisin-2" side="r" top="62%" size={56} speed={-0.12} /></>}>
-      <h2>Why Real Rich</h2>
-      <div className="why stagger">{why.map(w => (
-        <div key={w.t}><img className="why-ic" src={`/images/studio/icons/${w.icon}.webp`} alt="" width={160} height={148} loading="lazy" decoding="async" /><h3>{w.t}</h3><p className="muted">{w.d}</p></div>
-      ))}</div>
-    </Section>
-
-    <Wave from="ivory" to="espresso" />
-
-    <Section tone="dark" center>
-      <Levitas />
-      {/* Confirm this wording with the client (from the Instagram post) */}
-      <p className="promise stagger" style={{ margin: '0 auto' }}><span>No polish.</span><span>No colour.</span><span>No broken pieces.</span><span>No old stock.</span></p>
-    </Section>
-
-    <Wave from="espresso" to="ivory" />
-
-    <Section>
-      <div className="two" style={{ alignItems: 'center' }}>
-        <div><h2>Buying in bulk?</h2><p className="muted">Retailers, shops, offices and caterers. Talk to us directly.</p>
-          <p style={{ marginTop: 22 }}><Link className="btn ghost" href="/bulk-orders/">Bulk orders <ArrowRightIcon /></Link></p></div>
-        <Pic className="studio-art bulk-art" src="/images/studio/crate.webp" srcSet="/images/studio/crate-800.webp 800w, /images/studio/crate-1200.webp 1200w, /images/studio/crate.webp 1600w" sizes="(min-width: 880px) 560px, calc(100vw - 32px)" alt="Real Rich packs in a wooden crate" width={1600} height={1017} loading="lazy" decoding="async" />
-      </div>
-    </Section>
-
-    <Wave from="ivory" to="almond" />
-
-    <Section tone="alt" center>
-      <h2>On Instagram</h2>
-      <a className="ig-art" href={site.instagram} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-        <Pic src="/images/studio/flatlay.webp" srcSet="/images/studio/flatlay-1200.webp 1200w, /images/studio/flatlay-1800.webp 1800w, /images/studio/flatlay.webp 2400w" sizes="(min-width: 960px) 920px, calc(100vw - 32px)" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
-      </a>
-      <a className="ig-btn" href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow Real Rich on Instagram"><InstagramIcon /></a>
-      <p className="muted">{site.instagramHandle}</p>
-    </Section>
-
-    <Wave from="almond" to="ivory" />
-
-    {/* The final call to action: six of the range in one row (each its own render in one frame and light:
-        blender/render_sections.py lineup) on a soft warm light, then the ask. Three by two on phones. */}
-    <Section center>
-      <div className="cta">
-        <div className="showcase" role="img" aria-label={`Real Rich packs: ${showcase.map(p => p.name).join(', ')}`}>
-          {showcase.map(p => <Pic key={p.slug} src={`/images/studio/show/${p.slug}.webp`} srcSet={`/images/studio/show/${p.slug}-300.webp 300w, /images/studio/show/${p.slug}.webp 600w`} sizes="(min-width: 700px) 150px, 30vw" alt="" width={600} height={859} loading="lazy" decoding="async" />)}
+        <div className={styles.heroPhoto}>
+          <Pic src="/images/hero/mixed-nuts-1536.webp" srcSet="/images/hero/mixed-nuts-960.webp 960w, /images/hero/mixed-nuts-1536.webp 1536w"
+            sizes="(min-width: 800px) 67vw, 100vw" width={1536} height={1024} fetchPriority="high" decoding="async"
+            alt="A wooden bowl of almonds, cashews, pistachios and golden raisins on linen" />
+          <Link className={styles.heroProduct} href={productPath(mixed)}>{mixed.name} · {mixed.size} <ArrowRightIcon /></Link>
         </div>
-        <h2>Want the price? Message us on WhatsApp.</h2>
-        <p className="muted cta-sub">Tell us what you need and how much, and we will reply with today&apos;s price.</p>
-        <div className="actions" style={{ justifyContent: 'center' }}>
-          <WaButton className="btn big" href={waLink(generalMessage)} where="final_cta">Enquire on WhatsApp</WaButton>
+      </section>
+
+      <section className={styles.heritage} aria-labelledby="heritage-title">
+        <div className={`wrap ${styles.heritageGrid}`}>
+          <h2 id="heritage-title">Rooted in Khandwa</h2>
+          <div>
+            <p>We source dry fruits where they grow, sort each batch by hand and seal every pack to keep its flavour and crunch.</p>
+            <Link className={styles.goldLink} href="/about/">Our story <ArrowRightIcon /></Link>
+          </div>
         </div>
-      </div>
-    </Section>
+      </section>
 
-    <Wave from="ivory" to="almond" />
+      <section id="range" className={styles.range} aria-labelledby="range-title">
+        <div className="wrap"><Range /></div>
+      </section>
 
-    {/* The FAQ lives here (there is no /faq page) */}
-    <Section id="faq" tone="alt" decor={<><ParallaxNut n="cashew" side="l" top="14%" size={64} speed={0.1} /><ParallaxNut n="almond-2" side="r" top="58%" size={70} speed={-0.12} /></>}>
-      <h2>Questions</h2>
-      {faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-    </Section>
-  </>);
+      <section className={styles.harvests} aria-labelledby="harvest-title">
+        <div className={`wrap ${styles.harvestWrap}`}>
+          <h2 id="harvest-title" className={styles.sectionTitle}>Three harvests</h2>
+          <ul className={styles.harvestGrid}>
+            {harvests.map(p => (
+              <li key={p.slug}>
+                <Link className={styles.harvest} href={productPath(p)}>
+                  <Pic className={styles.arch} src={p.originPhoto!} width={960} height={640} alt="" loading="lazy" decoding="async" />
+                  <h3>{p.name}</h3>
+                  <p>{firstSentence(p.blurb)}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="quality" className={styles.quality} aria-labelledby="quality-title">
+        <div className="wrap"><QualitySteps /></div>
+      </section>
+
+      {/* The FAQ lives here (there is no /faq page) */}
+      <section id="faq" className={styles.faq} aria-label="Questions and enquiries">
+        <div className={`wrap ${styles.faqGrid}`}>
+          <div>
+            <h2 className={styles.sectionTitle}>Questions</h2>
+            <div className={styles.faqList}>{faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+          </div>
+          <div className={styles.enquiry}>
+            <h2 className={styles.sectionTitle}>Enquire on WhatsApp</h2>
+            <p className={styles.enquiryText}>Tell us what you need and we will reply on WhatsApp with today&apos;s price.</p>
+            <EnquiryForm kind="contact" />
+            <a className={styles.ig} href={site.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon />{site.instagramHandle}</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }

@@ -1,0 +1,98 @@
+{
+ "main": {
+  "width": 1390,
+  "height": 926,
+  "widths": [
+   480,
+   960,
+   1390
+  ]
+ },
+ "alt": {
+  "almonds-jar": {
+   "width": 1670,
+   "height": 941,
+   "widths": [
+    1024,
+    1670
+   ]
+  },
+  "cashew-jar": {
+   "width": 1672,
+   "height": 941,
+   "widths": [
+    1024,
+    1672
+   ]
+  },
+  "pistachio-jar": {
+   "width": 1671,
+   "height": 941,
+   "widths": [
+    1024,
+    1671
+   ]
+  },
+  "almonds-pouch": {
+   "width": 1254,
+   "height": 1254,
+   "widths": [
+    1024,
+    1254
+   ]
+  },
+  "cashew-pouch": {
+   "width": 1254,
+   "height": 1254,
+   "widths": [
+    1024,
+    1254
+   ]
+  },
+  "pistachio-pouch": {
+   "width": 1254,
+   "height": 1254,
+   "widths": [
+    1024,
+    1254
+   ]
+  },
+  "dates-pouch": {
+   "width": 1024,
+   "height": 1407,
+   "widths": [
+    1024
+   ]
+  },
+  "fig-box": {
+   "width": 1216,
+   "height": 1294,
+   "widths": [
+    1024,
+    1216
+   ]
+  },
+  "walnut-box": {
+   "width": 1216,
+   "height": 1293,
+   "widths": [
+    1024,
+    1216
+   ]
+  },
+  "black-raisin-label": {
+   "width": 1024,
+   "height": 1536,
+   "widths": [
+    1024
+   ]
+  },
+  "golden-raisin-label": {
+   "width": 1024,
+   "height": 1536,
+   "widths": [
+    1024
+   ]
+  }
+ }
+}

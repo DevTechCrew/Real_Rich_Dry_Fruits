@@ -19,6 +19,8 @@
 # Writes public/images/mockups/<slug>-<front|back>-<width>.webp at each of WIDTHS and the full frame (srcset), and the
 # flat front and back packaging public/images/packs/<front|back>/<slug>-<width>.webp for the product page. The Almond,
 # Cashew and Pista mockups show the old packaging, so their front is remade the same way with the updated front art.
+# Since Dec 2026 the site's fronts come from blender/packaging.py (public/images/packaging), made from the front frames
+# this script leaves in blend-src/mockups: the front WebPs written here are not used by the site, only the backs are.
 #   python3 blender/mockups.py            (all products; full-size PNGs of each scene stay in blend-src/mockups)
 import os, sys, json
 from collections import deque

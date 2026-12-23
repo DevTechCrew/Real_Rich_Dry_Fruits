@@ -566,3 +566,19 @@ picture>source{display:none}
 .more-card:hover .mock{box-shadow:0 20px 34px -20px rgba(43,30,22,.6)}
 .more-card span{font-family:var(--serif);font-size:1.2rem;margin-top:8px}
 .more-card small{color:var(--walnut);font-size:.8rem}
+/* product page, Dec 2026: the other packaging photographs under "The pack" (components/PackGallery.tsx), shown whole
+   on the quality beige, each opening full size; and the main photographs on the "More from our range" cards */
+.pdp-alts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.pdp-alt{display:grid;gap:6px;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;color:var(--walnut);font:500 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.pdp-alt img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#EFE6D6;transition:box-shadow .4s var(--ease)}
+.pdp-alt:hover img{box-shadow:0 18px 32px -20px rgba(43,30,22,.55)}
+.lightbox{margin:auto;padding:0;border:0;background:transparent;max-width:min(94vw,1200px);max-height:94vh;overflow:visible;color:var(--ivory)}
+.lightbox::backdrop{background:rgba(25,37,28,.9)}
+.lightbox[open]{animation:rise .35s var(--ease) both}
+.lightbox figure{display:grid;gap:10px;justify-items:center}
+.lightbox img{width:auto;height:auto;max-width:min(94vw,1200px);max-height:calc(94vh - 40px);object-fit:contain}
+.lightbox figcaption{font:500 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--almond)}
+.lightbox-close{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(239,211,156,.5);background:rgba(25,37,28,.7);color:var(--ivory);font:300 28px/1 var(--sans);cursor:pointer}
+.lightbox-close:hover{background:#19251C;border-color:#EFD39C}
+.more-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;box-shadow:0 14px 26px -22px rgba(43,30,22,.5);transition:box-shadow .45s var(--ease)}
+.more-card:hover .more-img{box-shadow:0 20px 34px -20px rgba(43,30,22,.6)}

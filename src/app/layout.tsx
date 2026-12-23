@@ -33,10 +33,17 @@ const schema = {
 const ga = process.env.NEXT_PUBLIC_GA_ID;
 // Fonts are self-hosted from the repo (app/fonts), so the build never fetches anything: Google Fonts once answered a
 // production build with an unexpected file URL and failed it. They are the Latin subsets Google serves for Cormorant
-// Garamond and Inter (both SIL Open Font License 1.1), variable fonts covering the weights the site uses; every
-// character on the site is in this subset. next/font serves them with the build, preloads them and adds a size-matched
-// fallback so nothing shifts as they arrive. Name them in CSS only through var(--serif) / var(--sans).
-const cormorant = localFont({ src: './fonts/cormorant-garamond-latin.woff2', weight: '500 600', style: 'normal', display: 'swap', variable: '--font-serif', adjustFontFallback: 'Times New Roman' });
+// Garamond (upright and, since Dec 2026, its true italic for the Home hero) and Inter (all SIL Open Font License 1.1),
+// variable fonts covering the weights the site uses; every character on the site is in this subset. next/font serves
+// them with the build, preloads them and adds a size-matched fallback so nothing shifts as they arrive. Name them in
+// CSS only through var(--serif) / var(--sans).
+const cormorant = localFont({
+  src: [
+    { path: './fonts/cormorant-garamond-latin.woff2', weight: '500 600', style: 'normal' },
+    { path: './fonts/cormorant-garamond-italic-latin.woff2', weight: '500 600', style: 'italic' },
+  ],
+  display: 'swap', variable: '--font-serif', adjustFontFallback: 'Times New Roman',
+});
 const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '400 500', style: 'normal', display: 'swap', variable: '--font-sans', adjustFontFallback: 'Arial' });
 // Runs before the first paint: the preloader plays on every full page load, reloads included (moving between pages
 // inside the site is not a reload, so it does not replay), and never for reduced motion.

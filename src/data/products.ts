@@ -1,8 +1,13 @@
 import frame from '../../public/images/mockups/frame.json';
+import packaging from '../../public/images/packaging/packaging.json';
 
 export type Side = 'front' | 'back';
+/** The groups the Home catalog filters by. */
+export type Category = 'nuts' | 'raisins' | 'dates-figs' | 'mixed-nuts';
+/** The alternate packaging photographs (Dec 2026 Mockup ZIP): premium jar, luxury pouch, box, flat label. */
+export type PackageView = 'jar' | 'pouch' | 'label' | 'box';
 export type Product = {
-  slug: string; name: string; hindi?: string; size: string; pack: 'pouch' | 'box'; blurb: string; wa: string;
+  slug: string; category: Category; name: string; hindi?: string; size: string; pack: 'pouch' | 'box'; blurb: string; wa: string;
   origin?: string; originPhoto?: string;
 };
 // Every pack is shown in the client's studio mockup (Nov 2026 Mockup ZIP), front and back, all in one shared frame so
@@ -14,47 +19,87 @@ export type Product = {
 // trade statistics): confirm them with the client.
 // Copy is draft.
 export const products: Product[] = [
-  { slug: 'almonds', name: 'Almonds', hindi: 'Badam', size: '250 g', pack: 'pouch', wa: 'Almonds', originPhoto: '/images/origins/almonds.webp',
+  { slug: 'almonds', category: 'nuts', name: 'Almonds', hindi: 'Badam', size: '250 g', pack: 'pouch', wa: 'Almonds', originPhoto: '/images/origins/almonds.webp',
     blurb: 'Clean crunch with a naturally sweet, nutty finish. Plump kernels, sorted by hand.',
     origin: 'California (USA), Kashmir (Mamra), Iran' },
-  { slug: 'cashew', name: 'Cashew', hindi: 'Kaju', size: '250 g', pack: 'pouch', wa: 'Cashew', originPhoto: '/images/origins/cashew.webp',
+  { slug: 'cashew', category: 'nuts', name: 'Cashew', hindi: 'Kaju', size: '250 g', pack: 'pouch', wa: 'Cashew', originPhoto: '/images/origins/cashew.webp',
     blurb: 'Creamy and mildly sweet, with a soft, buttery bite. Whole kernels, graded for size.',
     origin: 'Goa and Konkan coast, Kerala (Kollam), Odisha' },
-  { slug: 'pistachio', name: 'Pistachio', hindi: 'Pista', size: '250 g', pack: 'pouch', wa: 'Pistachio', originPhoto: '/images/origins/pistachio.webp',
+  { slug: 'pistachio', category: 'nuts', name: 'Pistachio', hindi: 'Pista', size: '250 g', pack: 'pouch', wa: 'Pistachio', originPhoto: '/images/origins/pistachio.webp',
     blurb: 'Rich, buttery and lightly savoury, with a naturally green kernel. Picked for size and freshness.',
     origin: 'Iran, California (USA), Afghanistan' },
-  { slug: 'raisins', name: 'Raisins', hindi: 'Kishmish', size: '250 g', pack: 'pouch', wa: 'Raisins', originPhoto: '/images/origins/raisins.webp',
+  { slug: 'raisins', category: 'raisins', name: 'Raisins', hindi: 'Kishmish', size: '250 g', pack: 'pouch', wa: 'Raisins', originPhoto: '/images/origins/raisins.webp',
     blurb: 'Soft, juicy and honey-sweet. Even in size and never sticky or hard.',
     origin: 'Nashik and Sangli (Maharashtra), Afghanistan' },
-  { slug: 'golden-raisin', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin', originPhoto: '/images/origins/golden-raisin.webp',
+  { slug: 'golden-raisin', category: 'raisins', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin', originPhoto: '/images/origins/golden-raisin.webp',
     blurb: 'Long, golden and naturally sweet, with a soft, juicy bite. Seedless and even in size.',
     origin: 'Nashik and Sangli (Maharashtra), Kandahar (Afghanistan)' },
-  { slug: 'black-raisin', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin', originPhoto: '/images/origins/black-raisin.webp',
+  { slug: 'black-raisin', category: 'raisins', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin', originPhoto: '/images/origins/black-raisin.webp',
     blurb: 'Deep, dark and richly sweet, with a gentle tang. Seedless, plump and soft.',
     origin: 'Sangli and Nashik (Maharashtra), Vijayapura (Karnataka)' },
-  { slug: 'dates', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates', originPhoto: '/images/origins/dates.webp',
+  { slug: 'dates', category: 'dates-figs', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates', originPhoto: '/images/origins/dates.webp',
     blurb: 'Caramel-sweet and satisfying, with a soft, chewy bite. Plump dates with a natural sheen.',
     origin: 'United Arab Emirates, Iran, Saudi Arabia' },
-  { slug: 'fig', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig', originPhoto: '/images/origins/fig.webp',
+  { slug: 'fig', category: 'dates-figs', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig', originPhoto: '/images/origins/fig.webp',
     blurb: 'Honey-sweet and chewy, with the gentle crunch of tiny seeds. Whole figs, soft and wholesome.',
     origin: 'Afghanistan, Turkey, Iran' },
-  { slug: 'walnut', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut', originPhoto: '/images/origins/walnut.webp',
+  { slug: 'walnut', category: 'nuts', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut', originPhoto: '/images/origins/walnut.webp',
     blurb: 'Mild, buttery and gently earthy. Light golden kernels with a crisp, fresh bite.',
     origin: 'Jammu and Kashmir, Chile, California (USA)' },
-  { slug: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts', originPhoto: '/images/origins/mixed-nuts.webp',
+  { slug: 'mixed-nuts', category: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts', originPhoto: '/images/origins/mixed-nuts.webp',
     blurb: 'Almonds, cashews, pistachios and raisins together: a handful of everything we do best.',
     origin: 'A blend of our almonds, cashews, pistachios and raisins, each from its own origin' },
 ];
 
+export const categories: { id: Category; label: string }[] = [
+  { id: 'nuts', label: 'Nuts' }, { id: 'raisins', label: 'Raisins' }, { id: 'dates-figs', label: 'Dates & figs' }, { id: 'mixed-nuts', label: 'Mixed nuts' },
+];
+
+/** A responsive photograph: the srcset over every exported width, the largest as the plain src (and full-size view). */
+export type Photo = { src: string; srcSet: string; width: number; height: number };
+const photo = (dir: string, name: string, widths: number[], width: number, height: number): Photo => {
+  const file = (w: number) => `/images/${dir}/${name}-${w}.webp`;
+  return { src: file(widths[widths.length - 1]), srcSet: widths.map(w => `${file(w)} ${w}w`).join(', '), width, height };
+};
+type Sized = { width: number; height: number; widths: number[] };
+const pkgMain = packaging.main as Sized;
+const pkgAlt = packaging.alt as Record<string, Sized>;
+
+/** The product's main photograph (blender/packaging.py): its studio scene, warm wall, green arch and leaf shadows,
+ *  with the updated print front, in the frame every pack shares. 3:2. */
+export const mainPhoto = (p: Product): Photo => photo('packaging', p.slug, pkgMain.widths, pkgMain.width, pkgMain.height);
+
+const VIEW_ORDER: PackageView[] = ['pouch', 'jar', 'box', 'label'];
+export const viewLabel: Record<PackageView, string> = { pouch: 'Pouch', jar: 'Jar', box: 'Box', label: 'Label' };
+/** The alternate packaging photographs a product has, in display order (Almonds: pouch, jar; Fig: box; ...). */
+export const packageViews = (p: Product): PackageView[] => VIEW_ORDER.filter(v => `${p.slug}-${v}` in pkgAlt);
+/** An alternate packaging photograph, as supplied (only scaled). */
+export const packagePhoto = (p: Product, view: PackageView): Photo => {
+  const a = pkgAlt[`${p.slug}-${view}`];
+  return photo('packaging', `${p.slug}-${view}`, a.widths, a.width, a.height);
+};
+/** Products with both a pouch and a jar photograph: they get the Pouch / Jar switch in the Home catalog. */
+export const hasJar = (p: Product) => packageViews(p).includes('jar');
+/** The pack as words, for the catalog, the enquiry and alt text: "250 g pouch". The jar photographs show no weight,
+ *  so the jar is never given one. */
+export const packLabel = (p: Product, view?: PackageView) => view === 'jar' ? 'premium jar' : `${p.size} ${p.pack}`;
+export const packageAlt = (p: Product, view: PackageView) => ({
+  jar: `Real Rich ${p.name} in a premium glass jar with a gold lid`,
+  pouch: `Real Rich ${p.name} ${p.size} pouch in a studio setting`,
+  box: `Real Rich ${p.name} ${p.size} box`,
+  label: `Real Rich ${p.name} ${p.size} pack artwork`,
+})[view];
+
 /** The shared mockup frame (blender/mockups.py): its size and the widths each image is exported at. */
 export const mockupFrame = frame as { width: number; height: number; widths: number[]; flat: Record<string, number[]> };
 const mockupFile = (p: Product, side: Side, w: number) => `/images/mockups/${p.slug}-${side}-${w}.webp`;
-/** A mockup image: the srcset over every exported width, and the largest as the plain src. */
-export const mockup = (p: Product, side: Side) => ({
+/** A mockup image, front or back, in the shared frame. The front is the product's main photograph (the same scene and
+ *  frame, so Home and the product page share one file); the back is the client's back panel in that scene. */
+export const mockup = (p: Product, side: Side): Photo => side === 'front' ? mainPhoto(p) : {
   src: mockupFile(p, side, mockupFrame.width),
   srcSet: mockupFrame.widths.map(w => `${mockupFile(p, side, w)} ${w}w`).join(', '),
   width: mockupFrame.width, height: mockupFrame.height,
-});
+};
 /** The flat packaging (the updated print art, Nov 2026 Front and Back ZIP), front or back, as a srcset; the largest
  *  file (never upscaled past its source) is the plain src and the full-size view. */
 export const flatImage = (p: Product, side: Side) => {

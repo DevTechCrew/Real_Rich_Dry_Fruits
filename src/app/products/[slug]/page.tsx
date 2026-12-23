@@ -4,14 +4,16 @@ import { notFound } from 'next/navigation';
 import Section from '@/components/Section';
 import WaButton from '@/components/WaButton';
 import PackMockup from '@/components/PackMockup';
-import { products, mockup, flatImage, productPath, packAlt } from '@/data/products';
+import PackGallery from '@/components/PackGallery';
+import { products, mockup, mainPhoto, flatImage, productPath, packAlt, packageViews, packagePhoto, packageAlt, viewLabel } from '@/data/products';
 import { productMessage, waLink } from '@/lib/whatsapp';
 import { site } from '@/data/site';
 import Pic from '@/components/Pic';
 
 // One page per product (Nov 2026 change request), built statically for every product in data/products.ts: the pack in
-// its mockup, front and back (hover, or the Front / Back switch), the flat packaging front and back, and the details
-// printed on the pack. The range cards on Home link here; the pages link to each other below.
+// its studio scene, front and back (hover, or the Front / Back switch), the flat packaging front and back, the other
+// packaging photographs (Dec 2026: jar, luxury pouch, box or label, each opening full size) and the details printed on
+// the pack. The catalog on Home links here; the pages link to each other below, by their main photographs.
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map(p => ({ slug: p.slug }));
 const find = (slug: string) => products.find(p => p.slug === slug);
@@ -50,6 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <span>{side === 'front' ? 'Front' : 'Back'}</span>
               </a>); })}
           </div>
+          {packageViews(p).length > 0 && <PackGallery items={packageViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} />}
         </div>
         <div className="pdp-info">
           <h1>{p.name}</h1>
@@ -68,12 +71,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <Section tone="alt">
       <h2>More from our range</h2>
       <div className="more-range">
-        {products.filter(o => o.slug !== p.slug).map(o => (
+        {products.filter(o => o.slug !== p.slug).map(o => { const m = mainPhoto(o); return (
           <Link key={o.slug} className="more-card" href={productPath(o)}>
-            <PackMockup p={o} toggle={false} sizes="(min-width: 880px) 280px, (min-width: 600px) 30vw, calc(50vw - 24px)" />
+            <Pic className="more-img" src={m.src} srcSet={m.srcSet} sizes="(min-width: 880px) 340px, (min-width: 600px) 30vw, 62vw" width={m.width} height={m.height} alt={packAlt(o)} loading="lazy" decoding="async" />
             <span>{o.name}</span><small>{o.size}</small>
-          </Link>
-        ))}
+          </Link>); })}
       </div>
     </Section>
   </>);
