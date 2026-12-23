@@ -22,6 +22,7 @@ FRAMES = os.path.join(ROOT, 'blend-src', 'mockups')
 HERO_SRC = os.path.join(ROOT, 'blend-src', 'photo', 'origins-new', 'gen-mixed-nuts', 'photo.png')
 OUT = os.path.join(PROJECT, 'public', 'images', 'packaging')
 HERO_OUT = os.path.join(PROJECT, 'public', 'images', 'hero')
+OG_OUT = os.path.join(PROJECT, 'public', 'images', 'og')
 Q = 90                                                      # WebP quality the brief asks for
 
 MAIN = ['almonds', 'cashew', 'pistachio', 'raisins', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts']
@@ -74,4 +75,11 @@ if __name__ == '__main__':
     im = Image.open(HERO_SRC).convert('RGB')
     for w in HERO_WIDTHS:
         print('hero', w, save(im, w, os.path.join(HERO_OUT, f'mixed-nuts-{w}.webp')))
+    # link previews (og:image) for the product pages: the main photograph as a 1200 x 800 JPEG, which every preview
+    # service reads (WhatsApp, where the site is shared most, included)
+    os.makedirs(OG_OUT, exist_ok=True)
+    for slug in MAIN:
+        im = Image.open(os.path.join(FRAMES, f'{slug}-front-frame.png')).convert('RGB').resize((1200, 800), Image.LANCZOS)
+        im.save(os.path.join(OG_OUT, f'{slug}.jpg'), 'JPEG', quality=86, optimize=True, progressive=True)
+        print('og', slug, os.path.getsize(os.path.join(OG_OUT, f'{slug}.jpg')) // 1024, 'KB')
     json.dump(manifest, open(os.path.join(OUT, 'packaging.json'), 'w'), indent=1)

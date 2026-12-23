@@ -3,10 +3,12 @@
    few rounded controls. Below 800 px everything stacks; the product list becomes a sideways row. */
 .home{--forest:#19251C;--gold-light:#EFD39C;--gold-head:#EFCF92;--cream:#FFF9EB;--line:#DFD2BB;--quality:#EFE6D6;--row-hover:#F0E6D4}
 .sectionTitle{font-family:var(--serif);font-weight:500;font-size:clamp(2.5rem,5vw,4.2rem);line-height:1;letter-spacing:-.03em;margin:0}
-.goldLink{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold);font:500 .95rem var(--sans);text-decoration:none;
-  background:linear-gradient(currentColor,currentColor) no-repeat left 78%/0 1px;transition:background-size .35s var(--ease),gap .3s var(--ease)}
-.goldLink:hover{background-size:100% 1px;gap:12px}
-.goldLink :global(.ic){width:16px;height:16px}
+/* text links with a gold arrow: walnut on the light sections (gold text there would be 2.3:1, below the 4.5:1 that
+   reading needs), light gold on the dark heritage band */
+.goldLink{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--walnut);font:500 .95rem var(--sans);text-decoration:none;
+  background:linear-gradient(var(--gold),var(--gold)) no-repeat left 78%/0 1px;transition:background-size .35s var(--ease),gap .3s var(--ease),color .25s}
+.goldLink:hover{background-size:100% 1px;gap:12px;color:var(--espresso)}
+.goldLink :global(.ic){width:16px;height:16px;color:var(--gold)}
 
 /* ---- 1 hero: text on forest green, the photograph on the right 67%, blended into the green ---- */
 .hero{position:relative;background:var(--forest);color:var(--cream);overflow:hidden;isolation:isolate}
@@ -45,7 +47,9 @@
 .heritageGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4%;align-items:end}
 .heritageGrid h2{font-size:clamp(2.6rem,5.4vw,4.8rem);line-height:1;letter-spacing:-.03em;margin:0;color:var(--cream)}
 .heritageGrid p{max-width:46ch;font-size:clamp(1.05rem,1.35vw,1.22rem);line-height:1.65;color:rgba(247,242,232,.82)}
-.heritageGrid .goldLink{margin-top:14px;color:var(--gold-light)}
+.heritageGrid .goldLink{margin-top:14px;color:var(--gold-light);background-image:linear-gradient(var(--gold-light),var(--gold-light))}
+.heritageGrid .goldLink:hover{color:var(--cream)}
+.heritageGrid .goldLink :global(.ic){color:var(--gold-light)}
 
 /* ---- 3 Our range ---- */
 .range{background:var(--ivory);padding:clamp(4.5rem,8vw,7rem) 0 clamp(4rem,7vw,6rem)}
@@ -57,7 +61,7 @@
 .filter[aria-pressed=true]::after{transform:scaleX(1)}
 .count{font-weight:400;opacity:.72}
 
-.catalog{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:4%;align-items:start;scroll-margin-top:128px}
+.catalog{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:4%;align-items:start;scroll-margin-top:16px}   /* the page already keeps 110 px clear for the header */
 .list{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:16px 14px;border:0;border-bottom:1px solid var(--line);
   background:transparent;color:var(--espresso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
@@ -71,7 +75,7 @@
 .rowArrow{color:var(--walnut);transition:transform .25s var(--ease),color .2s}
 .row:hover .rowArrow,.row[aria-pressed=true] .rowArrow{transform:translateX(3px);color:var(--espresso)}
 
-.spot{position:sticky;top:8rem;scroll-margin-top:128px}
+.spot{position:sticky;top:8rem;scroll-margin-top:16px}
 .switchSlot{display:flex;align-items:center;justify-content:center;min-height:52px;margin-bottom:16px}
 .switch{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px}
 .switch button{min-height:44px;min-width:96px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--espresso);font:500 .9rem var(--sans);cursor:pointer;transition:background-color .2s,color .2s}

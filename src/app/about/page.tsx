@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Section from '@/components/Section';
-export const metadata: Metadata = { title: 'About Us', description: 'Real Rich is a new premium dry fruit brand from Khandwa, Madhya Pradesh, building a retail chain across the state.' };
+export const metadata: Metadata = { title: 'About Us', alternates: { canonical: '/about/' }, description: 'Real Rich is a new premium dry fruit brand from Khandwa, Madhya Pradesh, building a retail chain across the state.' };
 export default function About() {
   return (<>
     <Section>

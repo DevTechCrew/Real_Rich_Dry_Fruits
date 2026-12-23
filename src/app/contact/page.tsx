@@ -4,7 +4,7 @@ import WaButton from '@/components/WaButton';
 import { InstagramIcon, MailIcon, PhoneIcon, PinIcon } from '@/components/Icons';
 import { site } from '@/data/site';
 import { generalMessage, waLink } from '@/lib/whatsapp';
-export const metadata: Metadata = { title: 'Contact', description: 'Contact Real Rich Dry Fruits in Khandwa, Madhya Pradesh. Call, email or message on WhatsApp.' };
+export const metadata: Metadata = { title: 'Contact', alternates: { canonical: '/contact/' }, description: 'Contact Real Rich Dry Fruits in Khandwa, Madhya Pradesh. Call, email or message on WhatsApp.' };
 export default function Contact() {
   return (<>
     <Section>

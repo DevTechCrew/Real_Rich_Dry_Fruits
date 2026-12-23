@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Section from '@/components/Section';
 import { site } from '@/data/site';
-export const metadata: Metadata = { title: 'Privacy Policy', description: 'How Real Rich Dry Fruits handles the details you share through our enquiry forms.' };
+export const metadata: Metadata = { title: 'Privacy Policy', alternates: { canonical: '/privacy-policy/' }, description: 'How Real Rich Dry Fruits handles the details you share through our enquiry forms.' };
 export default function Privacy() {
   return (
     <Section>

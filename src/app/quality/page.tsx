@@ -4,7 +4,7 @@ import Img from '@/components/Img';
 import Levitas from '@/components/Levitas';
 import { products } from '@/data/products';
 import { site } from '@/data/site';
-export const metadata: Metadata = { title: 'Quality and Sourcing', description: 'Hand-picked and sourced directly from where they grow. Learn how Real Rich selects its dry fruits.' };
+export const metadata: Metadata = { title: 'Quality and Sourcing', alternates: { canonical: '/quality/' }, description: 'Hand-picked and sourced directly from where they grow. Learn how Real Rich selects its dry fruits.' };
 const steps = [
   ['Sourced at origin', 'We buy directly from the regions where each dry fruit grows.', 'pin'],
   ['Hand-sorted', 'Every batch is sorted by hand to remove broken and discoloured pieces.', 'inspect'],

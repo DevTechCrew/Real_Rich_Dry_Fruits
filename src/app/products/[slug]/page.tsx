@@ -5,7 +5,7 @@ import Section from '@/components/Section';
 import WaButton from '@/components/WaButton';
 import PackMockup from '@/components/PackMockup';
 import PackGallery from '@/components/PackGallery';
-import { products, mockup, mainPhoto, flatImage, productPath, packAlt, packageViews, packagePhoto, packageAlt, viewLabel } from '@/data/products';
+import { products, mainPhoto, flatImage, productPath, packAlt, galleryViews, packagePhoto, packageAlt, viewLabel, packLabel, hasJar } from '@/data/products';
 import { productMessage, waLink } from '@/lib/whatsapp';
 import { site } from '@/data/site';
 import Pic from '@/components/Pic';
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title, description: `Real Rich ${title}. ${p.blurb}`, alternates: { canonical: productPath(p) },
     openGraph: { title: `Real Rich ${p.name} ${p.size}`, description: p.blurb, url: productPath(p), siteName: site.name, locale: 'en_IN', type: 'website',
-      images: [{ url: mockup(p, 'front').src, width: mockup(p, 'front').width, height: mockup(p, 'front').height, alt: packAlt(p) }] },
+      // a JPEG: every link preview (WhatsApp included) reads it, which is not true of WebP (blender/packaging.py og)
+      images: [{ url: `/images/og/${p.slug}.jpg`, width: 1200, height: 800, alt: packAlt(p) }] },
   };
 }
 
@@ -33,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = find((await params).slug);
   if (!p) notFound();
   const facts: [string, string][] = [
-    ['Pack', `${p.size} ${p.pack}`],
+    ['Pack', hasJar(p) ? `${packLabel(p)}, or a premium jar` : packLabel(p)],
     ['Best before', 'Six months'],
     ['Storage', 'Store in a cool, dry place. Once opened, keep in an airtight container.'],
     ...(p.origin ? [['Sourced from', p.origin] as [string, string]] : []),
@@ -52,7 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <span>{side === 'front' ? 'Front' : 'Back'}</span>
               </a>); })}
           </div>
-          {packageViews(p).length > 0 && <PackGallery items={packageViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} />}
+          {galleryViews(p).length > 0 && <PackGallery items={galleryViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} />}
         </div>
         <div className="pdp-info">
           <h1>{p.name}</h1>
@@ -62,7 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <p className="lead">{p.blurb}</p>
           <dl className="pdp-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="actions">
-            <WaButton className="btn big" href={waLink(productMessage(p.wa, p.size))} where={`product_${p.slug}`}>Message for price</WaButton>
+            <WaButton className="btn big" href={waLink(productMessage(p.wa, packLabel(p)))} where={`product_${p.slug}`}>Message for price</WaButton>
             <Link className="btn ghost" href="/bulk-orders/">Bulk orders</Link>
           </div>
         </div>

@@ -3,7 +3,7 @@ import Section from '@/components/Section';
 import EnquiryForm from '@/components/EnquiryForm';
 import { products } from '@/data/products';
 import Pic from '@/components/Pic';
-export const metadata: Metadata = { title: 'Bulk Orders', description: 'Buying dry fruits in bulk in Khandwa and Madhya Pradesh? Enquire with Real Rich for retailers, shops, offices, caterers and events.' };
+export const metadata: Metadata = { title: 'Bulk Orders', alternates: { canonical: '/bulk-orders/' }, description: 'Buying dry fruits in bulk in Khandwa and Madhya Pradesh? Enquire with Real Rich for retailers, shops, offices, caterers and events.' };
 export default function Bulk() {
   return (<>
     <Section>

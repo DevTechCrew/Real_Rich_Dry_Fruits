@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import styles from './home.module.css';
 import { Range, QualitySteps } from './HomeSections';
@@ -19,6 +20,7 @@ import { generalMessage, waLink } from '@/lib/whatsapp';
 //   5 Our quality: the four steps (HomeSections.tsx, client)
 //   6 Questions (the site's FAQ, with its structured data) beside the WhatsApp enquiry form
 // Styles: home.module.css. Header, footer, the preloader and the floating buttons are the site's (layout.tsx).
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const bySlug = (s: string) => products.find(p => p.slug === s)!;
 const mixed = bySlug('mixed-nuts');

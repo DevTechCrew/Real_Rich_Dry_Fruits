@@ -78,6 +78,9 @@ export const packagePhoto = (p: Product, view: PackageView): Photo => {
   const a = pkgAlt[`${p.slug}-${view}`];
   return photo('packaging', `${p.slug}-${view}`, a.widths, a.width, a.height);
 };
+/** The packaging photographs shown on the product page under "The pack". The raisin labels are left out: each is the
+ *  same artwork as the flat front shown just above it (images/packs/front), so it would only repeat it. */
+export const galleryViews = (p: Product): PackageView[] => packageViews(p).filter(v => v !== 'label');
 /** Products with both a pouch and a jar photograph: they get the Pouch / Jar switch in the Home catalog. */
 export const hasJar = (p: Product) => packageViews(p).includes('jar');
 /** The pack as words, for the catalog, the enquiry and alt text: "250 g pouch". The jar photographs show no weight,
