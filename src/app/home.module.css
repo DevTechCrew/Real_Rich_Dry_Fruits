@@ -79,7 +79,9 @@
 .switch button[aria-pressed=true]{background:var(--forest);color:var(--ivory)}
 .packNote{font:500 .74rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--walnut)}
 .frame{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--quality)}
-.frame img{position:absolute;inset:0;width:100%;height:100%}
+/* each picture paints the whole frame (its own margins in the frame's beige), so the incoming one covers the outgoing
+   one evenly as it fades in: a square pouch and a wide jar never leave parts of each other showing */
+.frame img{position:absolute;inset:0;width:100%;height:100%;background:var(--quality)}
 .cover{object-fit:cover}
 .contain{object-fit:contain}
 .incoming{opacity:0;transition:opacity .28s ease}

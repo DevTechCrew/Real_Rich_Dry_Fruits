@@ -49,8 +49,9 @@ function SpotImage({ shot }: { shot: Shot }) {
     pending.current = shot.photo.src === shown.photo.src ? null : shot;
     setNext(pending.current);
   }, [shot.photo.src]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The incoming picture becomes the shown one when its fade ends, or at the latest 340 ms after it loaded (a hidden tab
-  // runs no animation frames and fires no transitionend); only if it is still the one on its way in.
+  // The incoming picture fades in once it is decoded (never a blank picture), and becomes the shown one when its fade
+  // ends, or at the latest 600 ms after it was ready (a hidden tab runs no animation frames and fires no transitionend);
+  // only if it is still the one on its way in.
   const settle = (src: string) => {
     const n = pending.current;
     if (!n || n.photo.src !== src) return;
@@ -64,11 +65,14 @@ function SpotImage({ shot }: { shot: Shot }) {
     <div className={styles.frame}>
       <Pic key={shown.photo.src} {...img(shown)} alt={next ? '' : shown.alt} aria-hidden={next ? true : undefined} loading="lazy" />
       {next && <Pic key={next.photo.src} {...img(next, `${styles.incoming} ${on ? styles.on : ''}`)} alt={next.alt}
-        onLoad={() => {
-          const src = next.photo.src;
+        onLoad={e => {
+          const src = next.photo.src, im = e.currentTarget;
           if (reduced()) return settle(src);
-          requestAnimationFrame(() => setOn(true));
-          window.setTimeout(() => settle(src), 340);
+          im.decode().catch(() => {}).then(() => {
+            if (pending.current?.photo.src !== src) return;
+            requestAnimationFrame(() => setOn(true));
+            window.setTimeout(() => settle(src), 600);
+          });
         }}
         onTransitionEnd={() => settle(next.photo.src)} onError={() => settle(next.photo.src)} />}
     </div>
