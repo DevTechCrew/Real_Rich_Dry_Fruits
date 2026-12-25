@@ -6,26 +6,25 @@ import WaButton from '@/components/WaButton';
 import EnquiryForm from '@/components/EnquiryForm';
 import Pic from '@/components/Pic';
 import { ArrowRightIcon, InstagramIcon } from '@/components/Icons';
-import { products, productPath } from '@/data/products';
+import { products, productPath, packagePhoto, packageAlt } from '@/data/products';
 import { faq } from '@/data/faq';
 import { site } from '@/data/site';
 import { generalMessage, waLink } from '@/lib/whatsapp';
 
-// Home (Dec 2026 change request: a premium editorial page in place of the 3D hero and the alternating product rows).
-//   1 the photographic hero: forest green, the mixed-nuts bowl on the right blended into it
-//   2 Rooted in Khandwa: the espresso heritage band
-//   3 Our range: filters, the numbered list and the spotlight with the Pouch / Jar switch, the 5 x 2 photo grid
-//     (HomeSections.tsx, client)
-//   4 Three harvests: almonds, cashew and pistachio in arched photographs, each to its product page
-//   5 Our quality: the four steps (HomeSections.tsx, client)
-//   6 Questions (the site's FAQ, with its structured data) beside the WhatsApp enquiry form
-// Styles: home.module.css. Header, footer, the preloader and the floating buttons are the site's (layout.tsx).
+// Home.
+//   1 hero: forest green, the mixed-nuts bowl on the right with three packs standing in front of it
+//   2 Rooted in Khandwa
+//   3 Our range: every product once, in a grid with category filters (HomeSections.tsx)
+//   4 For gifting: the three premium jars
+//   5 Buying in bulk
+//   6 Our quality: four steps (HomeSections.tsx)
+//   7 Questions beside the WhatsApp enquiry form
+// Styles: home.module.css. Header, footer, the enquiry list bar and the floating buttons are the site's (layout.tsx).
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const bySlug = (s: string) => products.find(p => p.slug === s)!;
-const mixed = bySlug('mixed-nuts');
-const harvests = ['almonds', 'cashew', 'pistachio'].map(bySlug);
-const firstSentence = (t: string) => t.split(/(?<=\.)\s+/)[0];
+const jars = ['almonds', 'cashew', 'pistachio'].map(bySlug);
+const heroPacks = ['cashew', 'mixed-nuts', 'almonds'];
 
 export default function Home() {
   return (
@@ -46,7 +45,13 @@ export default function Home() {
           <Pic src="/images/hero/mixed-nuts-1536.webp" srcSet="/images/hero/mixed-nuts-960.webp 960w, /images/hero/mixed-nuts-1536.webp 1536w"
             sizes="(min-width: 800px) 67vw, 100vw" width={1536} height={1024} fetchPriority="high" decoding="async"
             alt="A wooden bowl of almonds, cashews, pistachios and golden raisins on linen" />
-          <Link className={styles.heroProduct} href={productPath(mixed)}>{mixed.name} · {mixed.size} <ArrowRightIcon /></Link>
+          <div className={styles.heroPacks}>
+            {heroPacks.map(slug => (
+              <Link key={slug} href={productPath(bySlug(slug))}>
+                <Pic src={`/images/hero/pack-${slug}.webp`} width={524} height={760} decoding="async" alt={`Real Rich ${bySlug(slug).name} pack`} />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -64,20 +69,34 @@ export default function Home() {
         <div className="wrap"><Range /></div>
       </section>
 
-      <section className={styles.harvests} aria-labelledby="harvest-title">
-        <div className={`wrap ${styles.harvestWrap}`}>
-          <h2 id="harvest-title" className={styles.sectionTitle}>Three harvests</h2>
-          <ul className={styles.harvestGrid}>
-            {harvests.map(p => (
+      <section className={styles.gifting} aria-labelledby="gift-title">
+        <div className="wrap">
+          <h2 id="gift-title" className={styles.sectionTitle}>For gifting</h2>
+          <p className={styles.giftText}>Almonds, Cashew and Pistachio also come in premium glass jars. Message us for sizes and price.</p>
+          <ul className={styles.giftGrid}>
+            {jars.map(p => { const j = packagePhoto(p, 'jar'); return (
               <li key={p.slug}>
-                <Link className={styles.harvest} href={productPath(p)}>
-                  <Pic className={styles.arch} src={p.originPhoto!} width={960} height={640} alt="" loading="lazy" decoding="async" />
-                  <h3>{p.name}</h3>
-                  <p>{firstSentence(p.blurb)}</p>
+                <Link href={`${productPath(p)}#jar`} className={styles.giftCard}>
+                  <Pic src={j.src} srcSet={j.srcSet} sizes="(min-width: 800px) 33vw, 100vw" width={j.width} height={j.height} alt={packageAlt(p, 'jar')} loading="lazy" decoding="async" />
+                  <span>{p.name} jar <ArrowRightIcon /></span>
                 </Link>
               </li>
-            ))}
+            ); })}
           </ul>
+        </div>
+      </section>
+
+      <section className={styles.bulk} aria-labelledby="bulk-title">
+        <div className={`wrap ${styles.bulkGrid}`}>
+          <div>
+            <h2 id="bulk-title" className={styles.sectionTitle}>Buying in bulk?</h2>
+            <p>Retailers, shops, offices, caterers and events. Talk to us directly.</p>
+            <div className={styles.bulkActions}>
+              <Link className="btn" href="/bulk-orders/">Send a bulk enquiry</Link>
+              <a className="btn ghost" href={`tel:+91${site.phone}`}>Call {site.phone}</a>
+            </div>
+          </div>
+          <Pic src="/images/studio/crate.webp" srcSet="/images/studio/crate-800.webp 800w, /images/studio/crate-1200.webp 1200w, /images/studio/crate.webp 1600w" sizes="(min-width: 800px) 560px, calc(100vw - 40px)" alt="Real Rich packs in a wooden crate" width={1600} height={1017} loading="lazy" decoding="async" />
         </div>
       </section>
 

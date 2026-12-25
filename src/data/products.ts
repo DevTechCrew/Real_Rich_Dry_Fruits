@@ -109,6 +109,10 @@ export const flatImage = (p: Product, side: Side) => {
   const ws = mockupFrame.flat[`${p.slug}-${side}`]; const file = (w: number) => `/images/packs/${side}/${p.slug}-${w}.webp`;
   return { src: file(ws[ws.length - 1]), srcSet: ws.map(w => `${file(w)} ${w}w`).join(', '), width: ws[ws.length - 1], height: Math.round(ws[ws.length - 1] * 23 / 16) };
 };
+/** Whether the product's own back label is on file. Only Almonds, Cashew and Pistachio have one: the other seven backs
+ *  were the almond back with the name changed (almond nutrition table and barcode), so they are not shown until the
+ *  client supplies the real ones. */
+export const hasBack = (p: Product) => ['almonds', 'cashew', 'pistachio'].includes(p.slug);
 export const productPath = (p: Product) => `/products/${p.slug}/`;
 export const packAlt = (p: Product, side: Side = 'front') =>
   `${side === 'back' ? 'Back' : 'Front'} of the Real Rich ${p.name} ${p.size} ${p.pack}`;
