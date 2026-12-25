@@ -7,7 +7,7 @@
    reading needs), light gold on the dark heritage band */
 .goldLink{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--walnut);font:500 .95rem var(--sans);text-decoration:none;
   background:linear-gradient(var(--gold),var(--gold)) no-repeat left 78%/0 1px;transition:background-size .35s var(--ease),gap .3s var(--ease),color .25s}
-.goldLink:hover{background-size:100% 1px;gap:12px;color:var(--espresso)}
+.goldLink:hover{background-size:100% 1px;color:var(--espresso)}
 .goldLink :global(.ic){width:16px;height:16px;color:var(--gold)}
 
 /* ---- 1 hero: text on forest green, the photograph on the right 67%, blended into the green ---- */
@@ -27,7 +27,7 @@
 .heroActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .ctaGold,.ctaWa{display:inline-flex;align-items:center;gap:10px;min-height:52px;border-radius:6px;font:600 .95rem var(--sans);text-decoration:none;white-space:nowrap}
 .ctaGold{padding:0 28px;background:var(--gold-light);color:var(--forest);transition:background-color .25s,gap .3s var(--ease)}
-.ctaGold:hover{background:var(--cream);gap:14px}
+.ctaGold:hover{background:var(--cream)}
 .ctaWa{padding:0 22px;color:var(--cream);border:1px solid rgba(255,249,235,.3);transition:border-color .25s,background-color .25s}
 .ctaWa:hover{border-color:var(--gold-light);background:rgba(255,249,235,.06)}
 /* the copy rises in as the preloader's curtain lifts (paused while it holds, like the rest of the site) */
@@ -60,7 +60,6 @@
 .card{display:flex;flex-direction:column;min-width:0}
 .cardPhoto{display:block;overflow:hidden;border-radius:10px;background:var(--quality)}
 .cardPhoto img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .5s var(--ease)}
-.cardPhoto:hover img{transform:scale(1.04)}
 .cardName{font-size:clamp(1.25rem,1.6vw,1.5rem);margin-top:12px}
 .cardName a{text-decoration:none}.cardName a:hover{color:var(--green)}
 .cardMeta{font-size:.85rem;color:var(--walnut);margin-top:3px}
@@ -77,13 +76,12 @@
 .rowName{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(1.35rem,1.8vw,1.6rem);line-height:1.15}
 .rowMeta{display:block;margin-top:3px;font-size:.82rem;line-height:1.4;color:var(--walnut)}
 .rowArrow{color:var(--walnut);transition:transform .25s var(--ease),color .2s}
-.row:hover .rowArrow,.row[aria-pressed=true] .rowArrow{transform:translateX(3px);color:var(--espresso)}
+.row:hover .rowArrow,.row[aria-pressed=true] .rowArrow{color:var(--espresso)}
 
 /* the three packs in front of the bowl (above the photo's green overlay), each a link to its product */
 .heroPacks{position:absolute;z-index:1;left:26%;bottom:clamp(20px,3vw,44px);height:min(56%,23.5vw);display:flex;align-items:flex-end;gap:clamp(4px,.7vw,12px)}
 .heroPacks a{display:block;height:88%;transition:translate .35s var(--ease)}
 .heroPacks a:nth-child(2){height:100%}
-.heroPacks a:hover{translate:0 -8px}
 .heroPacks img{width:auto;height:100%;max-width:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
 
 /* ---- gifting: the jars ---- */

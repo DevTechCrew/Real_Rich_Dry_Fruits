@@ -226,7 +226,6 @@ html{scroll-padding-top:110px}
 .main-nav>a.active::after{content:'';position:absolute;bottom:6px;left:0;right:0;height:1px;background:var(--gold)}
 .nav-cta{font-size:14px;font-weight:600;border-radius:6px;padding:0 18px;min-height:46px;background:var(--green);color:#fff;display:flex;gap:12px;white-space:nowrap;align-items:center;text-decoration:none;transition:background .2s,transform .25s}
 .nav-cta:hover{background:var(--green-dark)}
-.nav-cta .ic{transition:transform .25s}.nav-cta:hover .ic{transform:scale(1.15) rotate(-8deg)}
 @media(max-width:1080px){
   .announcement{font-size:11px;letter-spacing:.03em;height:32px;gap:8px}
   .nav-wrap{height:70px}.scrolled .nav-wrap{height:62px}
@@ -254,7 +253,7 @@ html{scroll-padding-top:110px}
 /* product card overlays: index badge + arrow that turns on hover */
 .image-index{position:absolute;top:13px;left:13px;font-size:8px;letter-spacing:.1em;color:var(--espresso);background:rgba(247,242,232,.85);padding:6px 8px;pointer-events:none}
 .image-arrow{position:absolute;bottom:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ivory);font-size:16px;pointer-events:none;transition:background .2s,transform .3s var(--ease)}
-.link{gap:14px}.link:hover{gap:20px}
+.link{gap:14px}
 @media(prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
 
 .hi{font-family:var(--serif);color:var(--walnut)}
@@ -274,7 +273,7 @@ html{scroll-padding-top:110px}
 .social{display:flex;gap:10px;margin-top:20px}
 .soc{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--ivory);transition:background-color .3s,color .3s,transform .3s var(--ease)}
 .soc .ic{width:20px;height:20px}
-.soc:hover{background:var(--gold);color:var(--espresso);transform:translateY(-3px)}
+.soc:hover{background:var(--gold);color:var(--espresso)}
 /* footer brand */
 .brand-ftr .brand-mark{color:var(--ivory)}
 .brand-ftr .brand-mark span{color:var(--gold)}
@@ -290,7 +289,6 @@ html{scroll-padding-top:110px}
 .fab-wa::after{content:'';position:absolute;inset:-1px;border-radius:50%;animation:ring 1.8s 1.8s 3}
 .fab-call{width:46px;height:46px;background:var(--ivory);color:var(--espresso)}
 .fab-call .ic{width:20px;height:20px}
-.fab:hover{transform:scale(1.1) rotate(-6deg)}
 .fab-wa:hover{background:#245538}.fab-call:hover{background:var(--gold)}
 
 /* ================= effects from the animation brief (palette unchanged) ================= */

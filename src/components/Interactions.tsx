@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
-// Scroll effects (parallax nuts, timeline, same-page section links) and desktop-only magnetic buttons. No custom cursor.
+// Scroll effects (parallax nuts, timeline, same-page section links). No custom cursor, and nothing follows the pointer.
 export default function Interactions() {
   const path = usePathname();
   useEffect(() => {
@@ -35,20 +35,7 @@ export default function Interactions() {
     };
     document.addEventListener('click', toSection, true);
 
-    let cleanup = () => {};
-    if (fine && !reduce) {
-      let magnet: HTMLElement | null = null;
-      const move = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
-        const m = (e.target as HTMLElement).closest<HTMLElement>('.btn,.nav-cta,.soc,.ig-btn');
-        if (magnet && magnet !== m) { magnet.style.translate = ''; magnet = null; }
-        if (m) { const b = m.getBoundingClientRect(); m.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.18}px ${(e.clientY - b.top - b.height / 2) * 0.28}px`; magnet = m; }
-      };
-      const leave = () => { if (magnet) { magnet.style.translate = ''; magnet = null; } };
-      addEventListener('pointermove', move); document.documentElement.addEventListener('pointerleave', leave);
-      cleanup = () => { removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', leave); };
-    }
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); document.removeEventListener('click', toSection, true); cancelAnimationFrame(raf1); cleanup(); };
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); document.removeEventListener('click', toSection, true); cancelAnimationFrame(raf1); };
   }, [path]);
   return null;
 }
