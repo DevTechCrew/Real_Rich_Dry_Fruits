@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: { title: 'Real Rich Dry Fruits', description: desc, url: site.url, siteName: site.name, locale: 'en_IN', type: 'website', images: [{ url: '/og-image.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F7F2E8' };
 
 const schema = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: site.name, url: site.url,

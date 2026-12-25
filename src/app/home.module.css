@@ -1,7 +1,7 @@
 /* Home (Dec 2026 change request): page.tsx and HomeSections.tsx. A warm editorial page on the site's .wrap grid:
    large Cormorant headings, Inter for everything else, thin gold and warm-brown rules, few shadows, rectangular with a
    few rounded controls. Below 800 px everything stacks; the product list becomes a sideways row. */
-.home{--forest:#0B2A1C;--gold-light:#EFD39C;--gold-head:#EFCF92;--cream:#FFF9EB;--quality:#F2F5F1}
+.home{--forest:#19251C;--gold-light:#EFD39C;--gold-head:#EFCF92;--cream:#FFF9EB;--quality:#EFE6D6}
 .sectionTitle{font-family:var(--serif);font-weight:500;font-size:clamp(2.5rem,5vw,4.2rem);line-height:1;letter-spacing:-.03em;margin:0}
 /* text links with a gold arrow: walnut on the light sections (gold text there would be 2.3:1, below the 4.5:1 that
    reading needs), light gold on the dark heritage band */
@@ -18,7 +18,7 @@
 .heroPhoto img{width:100%;height:100%;object-fit:cover;object-position:58% 50%}
 /* the overlay reaches 2 px past the photo's left edge, so that edge (on a fractional pixel) never shows as a line */
 .heroPhoto::after{content:'';position:absolute;inset:0 0 0 -2px;pointer-events:none;
-  background:linear-gradient(90deg,#0b2a1c 33%,#0b2a1cf2 38%,#0b2a1ccf 46%,transparent 70%)}
+  background:linear-gradient(90deg,#19251c 33%,#19251cf2 38%,#19251ccf 46%,transparent 70%)}
 .eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 28px;font:500 .78rem/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-light)}
 .eyebrow::before{content:'';width:40px;height:1px;background:var(--gold)}
 .heroTitle{font-family:var(--serif);font-weight:500;font-size:clamp(3.5rem,6.2vw,6.6rem);line-height:.98;letter-spacing:-.04em;color:var(--cream);margin:0}
@@ -37,7 +37,7 @@
 @keyframes heroIn{from{opacity:0;transform:translateY(16px)}}
 
 /* ---- 2 Rooted in Khandwa ---- */
-.heritage{background:var(--green);color:var(--ivory);padding:clamp(4rem,7vw,6.5rem) 0}
+.heritage{background:var(--espresso);color:var(--ivory);padding:clamp(4rem,7vw,6.5rem) 0}
 .heritageGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4%;align-items:end}
 .heritageGrid h2{font-size:clamp(2.6rem,5.4vw,4.8rem);line-height:1;letter-spacing:-.03em;margin:0;color:var(--cream)}
 .heritageGrid p{max-width:46ch;font-size:clamp(1.05rem,1.35vw,1.22rem);line-height:1.65;color:rgba(247,242,232,.82)}
@@ -69,7 +69,7 @@
 .list{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:16px 14px;border:0;border-bottom:1px solid var(--line);
   background:transparent;color:var(--espresso);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
-.row:hover{background:#fff}
+.row:hover{background:#F0E6D4}
 .row[aria-pressed=true]{background:var(--almond)}
 .row:focus-visible{outline-offset:-2px}
 .num{font:500 .82rem var(--sans);letter-spacing:.06em;color:var(--walnut)}
@@ -106,8 +106,8 @@
 .quality{background:var(--quality);padding:clamp(4.5rem,8vw,7rem) 0}
 .qualityGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:4%;align-items:center}
 .qualityGrid .sectionTitle{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:0}
-.qualityList .row:hover{background:#fff}
-.qualityList .row[aria-pressed=true]{background:#DFE9E1}
+.qualityList .row:hover{background:rgba(232,217,192,.5)}
+.qualityList .row[aria-pressed=true]{background:var(--almond)}
 .qualityPanel{display:grid;justify-items:start;align-content:center;min-height:100%;padding:clamp(8px,2vw,24px) 0 clamp(8px,2vw,24px) clamp(28px,5vw,72px);border-left:1px solid var(--line)}
 .qualityIcons{position:relative;width:96px;height:89px;margin-bottom:22px}
 .qualityIcons img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .28s ease}
@@ -143,7 +143,7 @@
   .heroCopy{width:auto;padding-block:clamp(3.5rem,11vw,5rem) 2.5rem}
   .heroTitle{font-size:clamp(2.7rem,12vw,5rem)}
   .heroPhoto{position:relative;width:100%;height:max(17rem,67vw)}
-  .heroPhoto::after{background:linear-gradient(#0b2a1c,transparent 29%)}
+  .heroPhoto::after{background:linear-gradient(#19251c,transparent 29%)}
   .heritageGrid{grid-template-columns:1fr;row-gap:18px}
   .qualityGrid{grid-template-columns:1fr;row-gap:32px}
   .qualityPanel{border-left:0;border-top:1px solid var(--line);padding:28px 0 0}
