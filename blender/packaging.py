@@ -25,7 +25,7 @@ HERO_OUT = os.path.join(PROJECT, 'public', 'images', 'hero')
 OG_OUT = os.path.join(PROJECT, 'public', 'images', 'og')
 Q = 90                                                      # WebP quality the brief asks for
 
-MAIN = ['almonds', 'cashew', 'pistachio', 'raisins', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts']
+MAIN = ['almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts']
 MAIN_WIDTHS = (480, 960)                                     # plus the full frame width
 # alternate view -> the supplied file it is made from (identified by the label and packaging on each photograph)
 ALT = {
