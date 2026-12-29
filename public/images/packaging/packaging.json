@@ -57,13 +57,6 @@
     1254
    ]
   },
-  "dates-pouch": {
-   "width": 1024,
-   "height": 1407,
-   "widths": [
-    1024
-   ]
-  },
   "fig-box": {
    "width": 1216,
    "height": 1294,
@@ -78,20 +71,6 @@
    "widths": [
     1024,
     1216
-   ]
-  },
-  "black-raisin-label": {
-   "width": 1024,
-   "height": 1536,
-   "widths": [
-    1024
-   ]
-  },
-  "golden-raisin-label": {
-   "width": 1024,
-   "height": 1536,
-   "widths": [
-    1024
    ]
   }
  }

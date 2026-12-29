@@ -333,3 +333,10 @@ main:not(:has(.r-home))>:first-child{padding-top:104px}
 body:has(.r-home)::before{display:none}
 /* one section alone on an inner page: it starts clear of the hanging logo */
 .rr.r-solo>section:first-of-type{margin-top:0!important;padding-top:max(132px,var(--solo-top,132px))!important}
+/* eight products fill two rows of four (Dec 2026): no ninth pack beside the scale, so the scale takes the whole row */
+@media(min-width:1081px){.rr .r-case .r-cut.r-leg,.rr .r-case .r-cut.r-nook{display:none}
+.rr .r-case .r-top.r-gold{border-radius:33px 33px 29px 29px}.rr .r-case .r-top.r-green{border-radius:30px 30px 26px 26px}
+.rr .r-counter{grid-area:3/1/4/5;margin:42px -17px 0!important}
+.rr .r-s4 .r-edge{border-radius:0 0 0 12px}.rr .r-s7 .r-edge{border-radius:0 0 12px 0}}
+@media(min-width:761px) and (max-width:1080px){.rr .r-cabinet{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:760px){.rr .r-cabinet{grid-template-columns:repeat(2,minmax(0,1fr))}}

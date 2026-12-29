@@ -18,7 +18,7 @@ export default function Quality() {
         </li>
       ))}</ul>
     </Band>
-    <Band tone="green" title="See what we pick" text="Nine packs of nuts, raisins, dates and figs.">
+    <Band tone="green" title="See what we pick" text="Eight packs of nuts, raisins, dates and figs.">
       <div className="k-actions"><Link className="btn" href="/#range">Explore the range</Link></div>
     </Band>
   </>);

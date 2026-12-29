@@ -71,9 +71,17 @@
 .k-flats{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:40px}
 .k-flats a,.k-flats button{width:min(250px,44vw)}
 .k-flats .pdp-flat{display:grid;gap:10px;text-align:center;text-decoration:none;font-weight:600}
-.k-flats .pdp-flat img{width:100%;height:auto;aspect-ratio:16/23;border-radius:10px;border:6px solid var(--paper);box-shadow:0 0 0 2px var(--gold),0 18px 30px -20px rgba(43,30,22,.6)}
+.k-flats .pdp-flat img{width:100%;height:auto;border-radius:10px;border:6px solid var(--paper);box-shadow:0 0 0 2px var(--gold),0 18px 30px -20px rgba(43,30,22,.6)}
 .k-map{border:14px solid var(--green);border-radius:30px 30px 10px 10px;box-shadow:0 0 0 3px var(--gold);overflow:hidden;background:var(--green)}
 .k-map iframe{display:block;width:100%;height:380px;border:0}
 @media(max-width:1000px){.k-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){.k-two,.k-three,.k-product{grid-template-columns:minmax(0,1fr)}.k-product{gap:40px}.k-niches{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.k-hero{padding:118px 0 76px}.k-band{padding:56px 0 76px}.k-pdp{padding-top:108px}.k-shelf{grid-template-columns:repeat(2,minmax(0,1fr));border-width:8px}.k-back{height:190px}.k-edge{padding:12px 10px 14px}.k-niches{grid-template-columns:minmax(0,1fr)}.k-card{padding:26px 20px}.k-facts{padding:4px 18px}.k-facts div{grid-template-columns:minmax(0,1fr);gap:2px}.k-product .k-actions>*{width:100%}.k-hero .k-actions>*{width:100%;max-width:340px}}
+/* the shelf cabinet shares each row out, so no count of products leaves a gap */
+.k-shelf{display:flex;flex-wrap:wrap}.k-shelf li{flex:1 1 calc(25% - 2px)}
+@media(max-width:1000px){.k-shelf li{flex-basis:calc(33.333% - 2px)}}
+@media(max-width:600px){.k-shelf li{flex-basis:calc(50% - 2px)}}
+/* origins: a short last row sits in the middle */
+.k-niches{display:flex;flex-wrap:wrap;justify-content:center}.k-niches li{flex:0 1 calc((100% - 68px) / 3);min-width:0}
+@media(max-width:860px){.k-niches li{flex-basis:calc((100% - 34px) / 2)}}
+@media(max-width:600px){.k-niches li{flex-basis:100%}}

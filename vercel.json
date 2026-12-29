@@ -29,6 +29,16 @@
       "source": "/products/raisins/",
       "destination": "/#range",
       "permanent": false
+    },
+    {
+      "source": "/products/mixed-nuts",
+      "destination": "/#range",
+      "permanent": false
+    },
+    {
+      "source": "/products/mixed-nuts/",
+      "destination": "/#range",
+      "permanent": false
     }
   ]
 }

@@ -22,7 +22,7 @@ OUT = os.path.join(PROJECT, 'public', 'images', 'packaging')
 OG_OUT = os.path.join(PROJECT, 'public', 'images', 'og')
 Q = 90                                                      # WebP quality the brief asks for
 
-MAIN = ['almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'dates', 'fig', 'walnut', 'mixed-nuts']
+MAIN = ['almonds', 'cashew', 'pistachio', 'fig', 'walnut']
 MAIN_WIDTHS = (480, 960)                                     # plus the full frame width
 # alternate view -> the supplied file it is made from (identified by the label and packaging on each photograph)
 ALT = {
@@ -32,11 +32,8 @@ ALT = {
     'almonds-pouch': 'Real Rich Almonds Luxury Pouch.png',
     'cashew-pouch': 'Real Rich Cashew Luxe Product Display.png',
     'pistachio-pouch': 'Real Rich Pistachio Premium Pouch.png',
-    'dates-pouch': 'Real Rich Premium Dry Dates Pouch (2).png',
     'fig-box': 'FIG.jpg.jpeg',
     'walnut-box': 'WALNUT.jpg.jpeg',
-    'black-raisin-label': 'Luxurious Real Rich Black Raisin Packaging (2).png',
-    'golden-raisin-label': 'Luxury Golden Raisin Packaging (2).png',
 }
 ALT_WIDTH = 1024
 FULL_IF = 1.15                                               # also keep the source width if it is this much larger

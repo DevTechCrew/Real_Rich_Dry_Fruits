@@ -29,13 +29,12 @@ class Home extends Component {
       ['almonds', 'Almonds', 'Badam', '250 g pouch', 'Nuts', '/images/home/eedd6599.webp', A, 46, true],
       ['cashew', 'Cashew', 'Kaju', '250 g pouch', 'Nuts', '/images/home/378f5d03.webp', C, 42, true],
       ['pistachio', 'Pistachio', 'Pista', '250 g pouch', 'Nuts', '/images/home/75a32d91.webp', P, 38, true],
-      ['golden-raisin', 'Golden Raisin', 'Sunehri Kishmish', '250 g pouch', 'Raisins', '/images/home/4b218eab.webp', R, 30],
-      ['black-raisin', 'Black Raisin', 'Kali Kishmish', '250 g pouch', 'Raisins', '/images/home/06618465.webp', '/images/home/0212154a.webp', 36],
-      ['dates', 'Premium Dry Dates', 'Khajoor', '250 g pouch', 'Dates & figs', '/images/home/fc0e0f6c.webp', '/images/home/43fdd84a.webp', 56],
+      ['golden-raisin', 'Golden Raisin', 'Sunehri Kishmish', '250 g pouch', 'Raisins', '/images/home/golden-raisin-2027.webp', R, 30],
+      ['black-raisin', 'Black Raisin', 'Kali Kishmish', '250 g pouch', 'Raisins', '/images/home/black-raisin-2027.webp', '/images/home/0212154a.webp', 36],
+      ['dates', 'Premium Dry Dates', 'Khajoor', '250 g pouch', 'Dates & figs', '/images/home/dates-2027.webp', '/images/home/43fdd84a.webp', 56],
       ['fig', 'Premium Fig', 'Anjeer', '500 g box', 'Dates & figs', '/images/home/974cf1fc.webp', '/images/home/adb5ea22.webp', 48],
       ['walnut', 'Premium Walnut', 'Akhrot', '500 g box', 'Nuts', '/images/home/78a69242.webp', '/images/home/865da470.webp', 48],
-      ['mixed-nuts', 'Mixed Nuts', '', '250 g pouch', 'Mixed nuts', '/images/home/69251156.webp', C, 42]
-    ].map(([id, name, local, size, cat, src, bit, w, jar]) => ({ id, name, local, size, cat, src, bit, bit2: id === 'mixed-nuts' ? P : bit, bw: 'clamp(' + Math.round(w * .7) + 'px,' + (w / 14.4).toFixed(2) + 'vw,' + w + 'px)', jar: !!jar,
+    ].map(([id, name, local, size, cat, src, bit, w, jar]) => ({ id, name, local, size, cat, src, bit, bit2: bit, bw: 'clamp(' + Math.round(w * .7) + 'px,' + (w / 14.4).toFixed(2) + 'vw,' + w + 'px)', jar: !!jar,
       href: '/products/' + id + '/', jarHref: '/products/' + id + '/#jar' }));
   }
   // Watches whether the scale is on screen, so the list bar only shows when it is not.
@@ -68,10 +67,10 @@ class Home extends Component {
     const tilt = [9, 3, -3, -7, -10][Math.min(n, 4)];
     const text = n ? "Hi Real Rich, I'd like the price for " + picked.map(p => (p.qty > 1 ? p.qty + ' x ' : '') + p.name + ' (' + p.size + ')').join(', ') + '.' : "Hi Real Rich, I'd like to know your prices.";
     return {
-      tags: ['All varieties', 'Nuts', 'Raisins', 'Dates & figs', 'Mixed nuts'].map(name => { const on = name === cat; return { name, on, bg: on ? '#B92B22' : 'transparent', ink: on ? '#FFFFFF' : '#2B1E16', line: on ? '#B92B22' : '#A58A66', pick: () => this.setState({ cat: name }) }; }),
+      tags: ['All varieties', 'Nuts', 'Raisins', 'Dates & figs'].map(name => { const on = name === cat; return { name, on, bg: on ? '#B92B22' : 'transparent', ink: on ? '#FFFFFF' : '#2B1E16', line: on ? '#B92B22' : '#A58A66', pick: () => this.setState({ cat: name }) }; }),
       goods: [...shown, ...all.filter(p => !shown.includes(p))].map((p, i) => { const on = list.includes(p.id); return { ...p, on, cls: 'cell s' + i + (on ? ' on' : '') + (shown.some(q => q.id === p.id) ? '' : ' off') + (p.id === last ? ' solo' : ''), act: on ? 'Added' : 'Add', bg: on ? '#14382B' : 'transparent', ink: on ? '#FFFFFF' : '#14382B', label: (on ? 'Remove ' + p.name + ' from' : 'Add ' + p.name + ' to') + ' my list', toggle: (e) => { this.watch(); if (!on) this.fly(e); toggle(p.id); } }; }),
       minis: picked.slice(-5).map(p => ({ src: p.src, lap: n > 2 ? (n > 3 ? '-12px' : '-5px') : '1px' })),
-      chips: (n ? picked : all.filter(p => ['almonds', 'cashew', 'mixed-nuts'].includes(p.id))).map(p => ({ text: n ? p.name + ' \u00d7' : '+ ' + p.name, bg: n ? '#FBF3E2' : 'transparent', ink: n ? '#2B1E16' : '#FBF3E2', label: n ? 'Remove ' + p.name + ' from my list' : 'Add ' + p.name + ' to my list', press: () => { this.watch(); toggle(p.key || p.id); } })),
+      chips: (n ? picked : all.filter(p => ['almonds', 'cashew', 'pistachio'].includes(p.id))).map(p => ({ text: n ? p.name + ' \u00d7' : '+ ' + p.name, bg: n ? '#FBF3E2' : 'transparent', ink: n ? '#2B1E16' : '#FBF3E2', label: n ? 'Remove ' + p.name + ' from my list' : 'Add ' + p.name + ' to my list', press: () => { this.watch(); toggle(p.key || p.id); } })),
       bar: n > 0 && !this.state.near, count: n + (n === 1 ? ' pack' : ' packs') + ' on your list', tilt: tilt + 'deg', untilt: -tilt + 'deg',
       status: n ? n + (n === 1 ? ' pack' : ' packs') + ' on the scale.' : 'Add a pack and it lands on the scale.',
       ask: n > 1 ? 'Get ' + n + ' prices on WhatsApp' : n ? 'Get price on WhatsApp' : 'Ask on WhatsApp', wa: 'https://wa.me/919302000286?text=' + encodeURIComponent(text)
@@ -92,11 +91,11 @@ class Home extends Component {
     };
   }
   bulk() {
-    const stops = [['About 10 kg', 2], ['About 25 kg', 3], ['About 50 kg', 5], ['About 100 kg', 7], ['250 kg or more', 9]];
+    const stops = [['About 10 kg', 2], ['About 25 kg', 3], ['About 50 kg', 5], ['About 100 kg', 7], ['250 kg or more', 8]];
     const { load } = this.state, [qty, count] = stops[load], last = stops.length - 1;
     // [name, pack image, column, row, loading order]
-    const all = [['Dates', '/images/home/fc0e0f6c.webp', 0.5, 1, 8], ['Fig', '/images/home/974cf1fc.webp', 1.5, 1, 6], ['Mixed nuts', '/images/home/69251156.webp', 2.5, 1, 5], ['Black raisin', '/images/home/06618465.webp', 3.5, 1, 7],
-      ['Walnut', '/images/home/78a69242.webp', 0, 0, 4], ['Pistachio', '/images/home/75a32d91.webp', 1, 0, 3], ['Almonds', '/images/home/eedd6599.webp', 2, 0, 2], ['Cashew', '/images/home/378f5d03.webp', 3, 0, 1], ['Golden raisin', '/images/home/4b218eab.webp', 4, 0, 0]];
+    const all = [['Dates', '/images/home/dates-2027.webp', 1, 1, 7], ['Fig', '/images/home/974cf1fc.webp', 2, 1, 5], ['Black raisin', '/images/home/black-raisin-2027.webp', 3, 1, 6],
+      ['Walnut', '/images/home/78a69242.webp', 0, 0, 4], ['Pistachio', '/images/home/75a32d91.webp', 1, 0, 3], ['Almonds', '/images/home/eedd6599.webp', 2, 0, 2], ['Cashew', '/images/home/378f5d03.webp', 3, 0, 1], ['Golden raisin', '/images/home/golden-raisin-2027.webp', 4, 0, 0]];
     const text = "Hi Real Rich, I'd like to make a bulk enquiry for " + qty.charAt(0).toLowerCase() + qty.slice(1) + ' of dry fruits.';
     return {
       cartons: all.map(([name, src, col, row, order]) => ({ name, src, cls: 'carton' + (order < count ? '' : ' off'), x: 5.3 + col * 12.7 + '%', y: (row ? -4 : 22) + '%' })),
@@ -116,7 +115,7 @@ class Home extends Component {
     const list = [
       ['How do I order?', 'Message us on WhatsApp with the product you want, or add several to your list on this site and send them together. We reply with the current price and next steps.'],
       ['Why aren’t prices on the website?', 'Dry fruit prices change with the season, so we share today’s price when you message us.'],
-      ['What pack sizes do you have?', 'Premium Fig and Premium Walnut come in 500 g boxes. Every other product comes in a 250 g pouch: Almonds, Cashew, Pistachio, Golden Raisin, Black Raisin, Premium Dry Dates and Mixed Nuts. Almonds, Cashew and Pistachio also come in a premium glass jar: message us for its size and price.'],
+      ['What pack sizes do you have?', 'Premium Fig and Premium Walnut come in 500 g boxes. Every other product comes in a 250 g pouch: Almonds, Cashew, Pistachio, Golden Raisin, Black Raisin and Premium Dry Dates. Almonds, Cashew and Pistachio also come in a premium glass jar: message us for its size and price.'],
       ['Do you take bulk orders?', 'Yes. Retailers, shops, offices, caterers and events are welcome. Choose your quantity under Buying in bulk or message us on WhatsApp.'],
       ['Where do your dry fruits come from?', 'We hand-pick our dry fruits and source them directly from where they grow.'],
       ['How should I store dry fruits?', 'Keep them in an airtight jar in a cool, dark place. Close the pack tightly after each use.'],
@@ -143,7 +142,7 @@ class Home extends Component {
     const A = '/images/home/a1ee2c5f.webp', C = '/images/home/0ea71cbf.webp', P = '/images/home/3b7a7ae6.webp', R = '/images/home/76ba4703.webp';
     const defs = [
       { name: 'Cashew', src: '/images/home/4c4fea9e.webp', a: '#B27A17', b: '#C68E27', mix: [C] },
-      { name: 'Mixed nuts', src: '/images/home/c4380256.webp', a: '#B92B22', b: '#CC3D2E', mix: [A, P, C, R] },
+      { name: 'Pistachio', src: '/images/home/hero-pistachio.webp', a: '#5E7A2A', b: '#6F8F34', mix: [P] },
       { name: 'Almonds', src: '/images/home/debd95c4.webp', a: '#C94C18', b: '#DD6229', mix: [A] }
     ];
     const packs = defs.map((d, i) => {
