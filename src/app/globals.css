@@ -15,9 +15,6 @@ h2{font-size:clamp(2rem,6vw,3rem);margin-bottom:.6em}
 h3{font-size:1.55rem}
 p{max-width:62ch}
 :focus-visible{outline:3px solid #E9C46A;outline-offset:3px}
-/* no text selection (client request); form fields stay selectable */
-html{-webkit-user-select:none;user-select:none}
-input,textarea,select{-webkit-user-select:text;user-select:text}
 .k-wrap p{max-width:62ch}
 .k-hero p,.k-band>.k-wrap>p{margin-left:auto;margin-right:auto}
 .k-hero.k-pdp p{margin-left:0}

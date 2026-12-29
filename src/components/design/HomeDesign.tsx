@@ -14,7 +14,7 @@ class Home extends Component {
     this.setState({ now: Date.now() });
     this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.timer = this.props.only ? 0 : setInterval(() => {
-      if (this.touched || this.mq.matches || document.documentElement.classList.contains('intro-on')) return;
+      if (this.touched || this.mq.matches) return;
       this.go((this.state.pick + 1) % 3);
     }, 5200);
     this.clock = setInterval(() => this.setState({ now: Date.now() }), 30000);

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Band, Shelf } from '@/components/kit';
 import ProductView from '@/components/ProductView';
 import PackGallery from '@/components/PackGallery';
-import { products, flatImage, productPath, packAlt, galleryViews, packagePhoto, packageAlt, viewLabel, packLabel, hasJar, hasBack } from '@/data/products';
+import { products, flatImage, productPath, packAlt, galleryViews, packagePhoto, packageAlt, viewLabel, packLabel, hasJar } from '@/data/products';
 import { site } from '@/data/site';
 import Pic from '@/components/Pic';
 
@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ['Storage', 'Store in a cool, dry place. Once opened, keep in an airtight container.'],
     ...(p.origin ? [['Sourced from', p.origin] as [string, string]] : []),
   ];
-  const sides = hasBack(p) ? ['front', 'back'] as const : ['front'] as const;
+  const f = flatImage(p);
   return (<>
     <section className="k-hero k-pdp k-next-cream" style={{ textAlign: 'left' }}>
       <div className="k-wrap">
@@ -52,11 +52,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     </section>
     <Band title="The pack" awning next="green">
       <div className="k-flats">
-        {sides.map(side => { const f = flatImage(p, side); return (
-          <a key={side} className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p, side)}, full size`}>
-            <Pic src={f.src} srcSet={f.srcSet} sizes="(min-width: 600px) 250px, 44vw" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
-            <span>{side === 'front' ? 'Front' : 'Back'}</span>
-          </a>); })}
+        <a className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p)}, full size`}>
+          <Pic src={f.src} srcSet={f.srcSet} sizes="(min-width: 600px) 250px, 44vw" width={f.width} height={f.height} alt={packAlt(p)} loading="lazy" decoding="async" />
+        </a>
       </div>
       {galleryViews(p).length > 0 && <div className="k-narrow"><PackGallery items={galleryViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} /></div>}
     </Band>

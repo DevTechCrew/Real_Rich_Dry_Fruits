@@ -327,7 +327,6 @@
 /* ---- fitting the design into the site ---- */
 html{scroll-padding-top:76px}
 /* the design's opening (doors, the hanging logo) waits for the preloader to finish */
-.intro-hold .rr *{animation-play-state:paused!important}
 /* other pages start clear of the logo that hangs below the header */
 main:not(:has(.r-home))>:first-child{padding-top:104px}
 body:has(.r-home)::before{display:none}

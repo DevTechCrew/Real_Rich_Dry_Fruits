@@ -56,7 +56,6 @@
 .k-crumbs{font-size:14px;margin-bottom:26px;opacity:.9}.k-crumbs a{text-underline-offset:4px}
 .k-product{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:start}
 .k-stage{max-width:470px;width:100%;margin:0 auto}
-.k-stage .k-in img.k-flat{border-radius:8px;max-height:96%}
 .k-under{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;min-height:46px}
 .k-pill{min-height:46px;padding:0 24px;border-radius:999px;border:1.5px solid var(--light);background:none;color:var(--cream);font:600 15px var(--sans);cursor:pointer}
 .k-pill[aria-pressed=true]{background:var(--light);color:var(--ink)}

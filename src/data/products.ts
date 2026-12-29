@@ -1,7 +1,6 @@
 import frame from '../../public/images/mockups/frame.json';
 import packaging from '../../public/images/packaging/packaging.json';
 
-export type Side = 'front' | 'back';
 /** The groups the Home catalog filters by. */
 export type Category = 'nuts' | 'raisins' | 'dates-figs';
 /** The alternate packaging photographs (Dec 2026 Mockup ZIP): premium jar, luxury pouch, box, flat label. */
@@ -12,10 +11,7 @@ export type Product = {
   slug: string; category: Category; name: string; hindi?: string; size: string; pack: 'pouch' | 'box'; blurb: string; wa: string;
   origin?: string; originPhoto?: string;
 };
-// Every pack is shown in the client's studio mockup (Nov 2026 Mockup ZIP), front and back, all in one shared frame so
-// boxes and pouches stand at the same scale and place (blender/mockups.py -> /public/images/mockups). The backs are
-// the client's back panels (blender/back_art.py): Almond, Cashew and Pistachio their own, every other product the almond
-// back with only its name (and, for Fig and Walnut, the 500 g weight) changed, as the change request asks.
+// Only pack fronts are shown: the client's design has no back view.
 // originPhoto/origin: the origin cards on Quality (/public/images/origins). The first four were confirmed by the client
 // (Oct 2026); the other six (Dec 2026) are the main sources found in Indian trade and agricultural data (ICAR, APEDA,
 // trade statistics): confirm them with the client.
@@ -84,22 +80,19 @@ export const packageAlt = (p: Product, view: PackageView) => ({
   label: `Real Rich ${p.name} ${p.size} pack artwork`,
 })[view];
 
-/** The widths each flat front and back is exported at (blender/mockups.py). */
+/** The widths each flat front is exported at (blender/mockups.py). */
 export const mockupFrame = frame as { flat: Record<string, number[]> };
-/** The flat packaging (the updated print art, Nov 2026 Front and Back ZIP), front or back, as a srcset; the largest
+/** The flat packaging (the updated print art, Nov 2026 Front and Back ZIP), as a srcset; the largest
  *  file (never upscaled past its source) is the plain src and the full-size view. */
-export const flatImage = (p: Product, side: Side) => {
+export const flatImage = (p: Product) => {
   // the Dec 2026 proofs give one size each, in a slightly taller pouch
-  if (newArt.includes(p.slug)) { const src = `/images/packs/${side}/${p.slug}-2027.webp`; return { src, srcSet: `${src} 578w`, width: 578, height: 898 }; }
-  const ws = mockupFrame.flat[`${p.slug}-${side}`]; const file = (w: number) => `/images/packs/${side}/${p.slug}-${w}.webp`;
+  if (newArt.includes(p.slug)) { const src = `/images/packs/front/${p.slug}-2027.webp`; return { src, srcSet: `${src} 578w`, width: 578, height: 898 }; }
+  const ws = mockupFrame.flat[`${p.slug}-front`]; const file = (w: number) => `/images/packs/front/${p.slug}-${w}.webp`;
   return { src: file(ws[ws.length - 1]), srcSet: ws.map(w => `${file(w)} ${w}w`).join(', '), width: ws[ws.length - 1], height: Math.round(ws[ws.length - 1] * 23 / 16) };
 };
 const newArt = ['golden-raisin', 'black-raisin', 'dates'];
-/** Whether the product's own back label is on file: Almonds, Cashew, Pistachio, and (Dec 2026 artwork) Golden Raisin,
- *  Black Raisin and Dry Dates. Fig and Walnut backs were the almond back with the name changed, so they are not shown. */
-export const hasBack = (p: Product) => ['almonds', 'cashew', 'pistachio', 'golden-raisin', 'black-raisin', 'dates'].includes(p.slug);
 /** The jar cut out of its background, for the three products that have one. */
 export const jarArt: Record<string, string> = { almonds: '/images/home/9d00ab5d.webp', cashew: '/images/home/73e55f73.webp', pistachio: '/images/home/06595b3a.webp' };
 export const productPath = (p: Product) => `/products/${p.slug}/`;
-export const packAlt = (p: Product, side: Side = 'front') =>
-  `${side === 'back' ? 'Back' : 'Front'} of the Real Rich ${p.name} ${p.size} ${p.pack}`;
+export const packAlt = (p: Product) =>
+  `Front of the Real Rich ${p.name} ${p.size} ${p.pack}`;

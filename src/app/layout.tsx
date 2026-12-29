@@ -3,8 +3,6 @@ import Script from 'next/script';
 import localFont from 'next/font/local';
 import './globals.css';
 import '@/components/kit/kit.css';
-import './intro.css';
-import Intro from '@/components/Intro';
 import SiteHeader from '@/components/design/SiteHeader';
 import SiteFooter from '@/components/design/SiteFooter';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
@@ -46,19 +44,13 @@ const cormorant = localFont({
   display: 'swap', variable: '--font-serif', adjustFontFallback: 'Times New Roman',
 });
 const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '400 600', style: 'normal', display: 'swap', variable: '--font-sans', adjustFontFallback: 'Arial' });
-// Runs before the first paint: the preloader plays on every full page load, reloads included (moving between pages
-// inside the site is not a reload, so it does not replay), and never for reduced motion.
-const boot = "(function(d){d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro');return}d.classList.add('intro-on','intro-hold')}catch(e){d.classList.add('no-intro')}})(document.documentElement)";
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${cormorant.variable} ${inter.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </head>
       <body>
-        <Intro />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

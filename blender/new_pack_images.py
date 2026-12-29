@@ -1,4 +1,4 @@
-# Site images for the new artwork: the pack cut out (the design's shelves, truck, niches), the flat front and back
+# Site images for the new artwork: the pack cut out (the design's shelves, truck, niches), the flat front
 # (product pages), the link-preview JPEG; and the pistachio pack for the hero, which replaces Mixed Nuts there.
 #   python3 blender/new_pack_images.py
 import os
@@ -25,9 +25,8 @@ def cut(name, height):
 for slug in ('black-raisin', 'dates', 'golden-raisin'):
     pack = cut(f'{slug}-2027', 640)
     pack.save(os.path.join(PUB, 'home', f'{slug}-2027.webp'), 'WEBP', quality=92, method=6)
-    for side, file in (('front', f'{slug}-2027.png'), ('back', f'back-{slug}-2027.png')):
-        flat = Image.open(os.path.join(ART, file)).convert('RGB')                 # the proof's own size: never upscaled
-        flat.save(os.path.join(PUB, 'packs', side, f'{slug}-2027.webp'), 'WEBP', quality=93, method=6)
+    flat = Image.open(os.path.join(ART, f'{slug}-2027.png')).convert('RGB')       # the proof's own size: never upscaled
+    flat.save(os.path.join(PUB, 'packs', 'front', f'{slug}-2027.webp'), 'WEBP', quality=93, method=6)
     card = Image.new('RGB', (1200, 800), (251, 243, 226))
     big = cut(f'{slug}-2027', 700)
     card.paste(big, ((1200 - big.width) // 2, 50), big)
