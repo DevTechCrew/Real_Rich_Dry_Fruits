@@ -339,3 +339,4 @@ body:has(.r-home)::before{display:none}
 .rr .r-s4 .r-edge{border-radius:0 0 0 12px}.rr .r-s7 .r-edge{border-radius:0 0 12px 0}}
 @media(min-width:761px) and (max-width:1080px){.rr .r-cabinet{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:601px) and (max-width:760px){.rr .r-cabinet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body:has(.r-home:not(.r-solo)){background:#2B1E16}
