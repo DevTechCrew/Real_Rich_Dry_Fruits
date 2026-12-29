@@ -4,7 +4,7 @@
 // The Home page of the Dec 2026 design: the mockup's own logic class (packs that change places, the shelves and scale,
 // gift jars, the loaded truck, the sorting plate, the questions). Markup: markup.tsx; styles: design.css.
 import { Component } from 'react';
-import { mainMarkup, rootStyle } from './markup';
+import { mainMarkup, bulkSection, qualitySection, faqSection, SharedShapes, rootStyle } from './markup';
 import { change, useList } from '@/lib/list';
 import { track } from '@/lib/analytics';
 
@@ -13,7 +13,7 @@ class Home extends Component {
   componentDidMount() {
     this.setState({ now: Date.now() });
     this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.timer = setInterval(() => {
+    this.timer = this.props.only ? 0 : setInterval(() => {
       if (this.touched || this.mq.matches || document.documentElement.classList.contains('intro-on')) return;
       this.go((this.state.pick + 1) % 3);
     }, 5200);
@@ -168,12 +168,16 @@ class Home extends Component {
   render() {
     const v = this.renderVals();
     // Enter in a form field sends the enquiry rather than reloading the page
-    return <div className="rr r-home" style={rootStyle} onSubmit={e => { e.preventDefault(); v.send({ currentTarget: e.target }); }}>{mainMarkup(v)}</div>;
+    const only = this.props.only;                           // one section alone, as part of another page
+    const one = { bulk: bulkSection, quality: qualitySection, faq: faqSection }[only];
+    return <div className={one ? 'rr r-home r-solo' : 'rr r-home'} style={rootStyle} onSubmit={e => { e.preventDefault(); v.send({ currentTarget: e.target }); }}>
+      {one ? <><SharedShapes />{one({ ...v, h1: this.props.h1 })}</> : mainMarkup(v)}
+    </div>;
   }
 }
 
 
-export default function HomeDesign() {
+export default function HomeDesign({ only, h1 }: { only?: 'bulk' | 'quality' | 'faq'; h1?: boolean }) {
   const list = useList();
-  return <Home list={list} />;
+  return <Home list={list} only={only} h1={h1} />;
 }

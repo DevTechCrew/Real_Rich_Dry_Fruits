@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Section from '@/components/Section';
+import { Band, Shelf } from '@/components/kit';
 import ProductView from '@/components/ProductView';
 import PackGallery from '@/components/PackGallery';
-import { products, mainPhoto, flatImage, productPath, packAlt, galleryViews, packagePhoto, packageAlt, viewLabel, packLabel, hasJar, hasBack } from '@/data/products';
+import { products, flatImage, productPath, packAlt, galleryViews, packagePhoto, packageAlt, viewLabel, packLabel, hasJar, hasBack } from '@/data/products';
 import { site } from '@/data/site';
 import Pic from '@/components/Pic';
 
@@ -39,36 +39,29 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ];
   const sides = hasBack(p) ? ['front', 'back'] as const : ['front'] as const;
   return (<>
-    <Section>
-      <nav className="crumbs" aria-label="Breadcrumb"><Link className="link" href="/#range">Our range</Link> <span aria-hidden="true">/</span> {p.name}</nav>
-      <ProductView p={p} intro={<>
-        <h1>{p.name}</h1>
-        {p.hindi && <p className="pdp-hi">{p.hindi}</p>}
-        <span className="size">{p.size}</span>
-        <hr className="rule" />
-        <p className="lead">{p.blurb}</p>
-        <dl className="pdp-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </>}>
-        <h2 className="pdp-pack-title">The pack</h2>
-        <div className="pdp-flats">
-          {sides.map(side => { const f = flatImage(p, side); return (
-            <a key={side} className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p, side)}, full size`}>
-              <Pic src={f.src} srcSet={f.srcSet} sizes="(min-width: 1200px) 300px, (min-width: 880px) 25vw, calc(50vw - 24px)" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
-              <span>{side === 'front' ? 'Front' : 'Back'}</span>
-            </a>); })}
-        </div>
-        {galleryViews(p).length > 0 && <PackGallery items={galleryViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} />}
-      </ProductView>
-    </Section>
-    <Section tone="alt">
-      <h2>More from our range</h2>
-      <div className="more-range">
-        {products.filter(o => o.slug !== p.slug).map(o => { const m = mainPhoto(o); return (
-          <Link key={o.slug} className="more-card" href={productPath(o)}>
-            <Pic className="more-img" src={m.src} srcSet={m.srcSet} sizes="(min-width: 880px) 340px, (min-width: 600px) 30vw, 62vw" width={m.width} height={m.height} alt={packAlt(o)} loading="lazy" decoding="async" />
-            <span>{o.name}</span><small>{o.size}</small>
-          </Link>); })}
+    <section className="k-hero k-pdp k-next-cream" style={{ textAlign: 'left' }}>
+      <div className="k-wrap">
+        <nav className="k-crumbs" aria-label="Breadcrumb"><Link href="/#range">Our range</Link> <span aria-hidden="true">/</span> {p.name}</nav>
+        <ProductView p={p}>
+          <h1 style={{ textAlign: 'left', fontSize: 'clamp(48px,5.6vw,84px)' }}>{p.name}</h1>
+          {p.hindi && <p className="k-hindi">{p.hindi}</p>}
+          <p className="k-lead">{p.blurb}</p>
+          <dl className="k-card k-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </ProductView>
       </div>
-    </Section>
+    </section>
+    <Band title="The pack" awning next="green">
+      <div className="k-flats">
+        {sides.map(side => { const f = flatImage(p, side); return (
+          <a key={side} className="pdp-flat" href={f.src} target="_blank" rel="noopener" aria-label={`${packAlt(p, side)}, full size`}>
+            <Pic src={f.src} srcSet={f.srcSet} sizes="(min-width: 600px) 250px, 44vw" width={f.width} height={f.height} alt={packAlt(p, side)} loading="lazy" decoding="async" />
+            <span>{side === 'front' ? 'Front' : 'Back'}</span>
+          </a>); })}
+      </div>
+      {galleryViews(p).length > 0 && <div className="k-narrow"><PackGallery items={galleryViews(p).map(v => ({ key: v, label: viewLabel[v], alt: packageAlt(p, v), photo: packagePhoto(p, v) }))} /></div>}
+    </Band>
+    <Band tone="green" title="More from our range">
+      <Shelf items={products.filter(o => o.slug !== p.slug)} />
+    </Band>
   </>);
 }

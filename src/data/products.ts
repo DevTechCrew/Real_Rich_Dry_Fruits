@@ -7,6 +7,8 @@ export type Category = 'nuts' | 'raisins' | 'dates-figs' | 'mixed-nuts';
 /** The alternate packaging photographs (Dec 2026 Mockup ZIP): premium jar, luxury pouch, box, flat label. */
 export type PackageView = 'jar' | 'pouch' | 'label' | 'box';
 export type Product = {
+  /** The pack cut out of its background, and the colours of its niche (the Dec 2026 design). */
+  art: string; tint: [string, string];
   slug: string; category: Category; name: string; hindi?: string; size: string; pack: 'pouch' | 'box'; blurb: string; wa: string;
   origin?: string; originPhoto?: string;
 };
@@ -19,31 +21,31 @@ export type Product = {
 // trade statistics): confirm them with the client.
 // Copy is draft.
 export const products: Product[] = [
-  { slug: 'almonds', category: 'nuts', name: 'Almonds', hindi: 'Badam', size: '250 g', pack: 'pouch', wa: 'Almonds', originPhoto: '/images/origins/almonds.webp',
+  { slug: 'almonds', art: '/images/home/eedd6599.webp', tint: ['#C94C18', '#DD6229'], category: 'nuts', name: 'Almonds', hindi: 'Badam', size: '250 g', pack: 'pouch', wa: 'Almonds', originPhoto: '/images/origins/almonds.webp',
     blurb: 'Clean crunch with a naturally sweet, nutty finish. Plump kernels, sorted by hand.',
     origin: 'California (USA), Kashmir (Mamra), Iran' },
-  { slug: 'cashew', category: 'nuts', name: 'Cashew', hindi: 'Kaju', size: '250 g', pack: 'pouch', wa: 'Cashew', originPhoto: '/images/origins/cashew.webp',
+  { slug: 'cashew', art: '/images/home/378f5d03.webp', tint: ['#B27A17', '#C68E27'], category: 'nuts', name: 'Cashew', hindi: 'Kaju', size: '250 g', pack: 'pouch', wa: 'Cashew', originPhoto: '/images/origins/cashew.webp',
     blurb: 'Creamy and mildly sweet, with a soft, buttery bite. Whole kernels, graded for size.',
     origin: 'Goa and Konkan coast, Kerala (Kollam), Odisha' },
-  { slug: 'pistachio', category: 'nuts', name: 'Pistachio', hindi: 'Pista', size: '250 g', pack: 'pouch', wa: 'Pistachio', originPhoto: '/images/origins/pistachio.webp',
+  { slug: 'pistachio', art: '/images/home/75a32d91.webp', tint: ['#5E7A2A', '#6F8F34'], category: 'nuts', name: 'Pistachio', hindi: 'Pista', size: '250 g', pack: 'pouch', wa: 'Pistachio', originPhoto: '/images/origins/pistachio.webp',
     blurb: 'Rich, buttery and lightly savoury, with a naturally green kernel. Picked for size and freshness.',
     origin: 'Iran, California (USA), Afghanistan' },
-  { slug: 'golden-raisin', category: 'raisins', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin', originPhoto: '/images/origins/golden-raisin.webp',
+  { slug: 'golden-raisin', art: '/images/home/4b218eab.webp', tint: ['#A96A0C', '#BF7E18'], category: 'raisins', name: 'Golden Raisin', hindi: 'Sunehri Kishmish', size: '250 g', pack: 'pouch', wa: 'Golden Raisin', originPhoto: '/images/origins/golden-raisin.webp',
     blurb: 'Long, golden and naturally sweet, with a soft, juicy bite. Seedless and even in size.',
     origin: 'Nashik and Sangli (Maharashtra), Kandahar (Afghanistan)' },
-  { slug: 'black-raisin', category: 'raisins', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin', originPhoto: '/images/origins/black-raisin.webp',
+  { slug: 'black-raisin', art: '/images/home/06618465.webp', tint: ['#5E1A2A', '#73253A'], category: 'raisins', name: 'Black Raisin', hindi: 'Kali Kishmish', size: '250 g', pack: 'pouch', wa: 'Black Raisin', originPhoto: '/images/origins/black-raisin.webp',
     blurb: 'Deep, dark and richly sweet, with a gentle tang. Seedless, plump and soft.',
     origin: 'Sangli and Nashik (Maharashtra), Vijayapura (Karnataka)' },
-  { slug: 'dates', category: 'dates-figs', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates', originPhoto: '/images/origins/dates.webp',
+  { slug: 'dates', art: '/images/home/fc0e0f6c.webp', tint: ['#8E2A1C', '#A4392A'], category: 'dates-figs', name: 'Premium Dry Dates', hindi: 'Khajoor', size: '250 g', pack: 'pouch', wa: 'Premium Dry Dates', originPhoto: '/images/origins/dates.webp',
     blurb: 'Caramel-sweet and satisfying, with a soft, chewy bite. Plump dates with a natural sheen.',
     origin: 'United Arab Emirates, Iran, Saudi Arabia' },
-  { slug: 'fig', category: 'dates-figs', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig', originPhoto: '/images/origins/fig.webp',
+  { slug: 'fig', art: '/images/home/974cf1fc.webp', tint: ['#4C2A55', '#5F396A'], category: 'dates-figs', name: 'Premium Fig', hindi: 'Anjeer', size: '500 g', pack: 'box', wa: 'Premium Fig', originPhoto: '/images/origins/fig.webp',
     blurb: 'Honey-sweet and chewy, with the gentle crunch of tiny seeds. Whole figs, soft and wholesome.',
     origin: 'Afghanistan, Turkey, Iran' },
-  { slug: 'walnut', category: 'nuts', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut', originPhoto: '/images/origins/walnut.webp',
+  { slug: 'walnut', art: '/images/home/78a69242.webp', tint: ['#1D6055', '#27756A'], category: 'nuts', name: 'Premium Walnut', hindi: 'Akhrot', size: '500 g', pack: 'box', wa: 'Premium Walnut', originPhoto: '/images/origins/walnut.webp',
     blurb: 'Mild, buttery and gently earthy. Light golden kernels with a crisp, fresh bite.',
     origin: 'Jammu and Kashmir, Chile, California (USA)' },
-  { slug: 'mixed-nuts', category: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts', originPhoto: '/images/origins/mixed-nuts.webp',
+  { slug: 'mixed-nuts', art: '/images/home/69251156.webp', tint: ['#B92B22', '#CC3D2E'], category: 'mixed-nuts', name: 'Mixed Nuts', size: '250 g', pack: 'pouch', wa: 'Mixed Nuts', originPhoto: '/images/origins/mixed-nuts.webp',
     blurb: 'Almonds, cashews, pistachios and raisins together: a handful of everything we do best.',
     origin: 'A blend of our almonds, cashews, pistachios and raisins, each from its own origin' },
 ];
@@ -110,6 +112,8 @@ export const flatImage = (p: Product, side: Side) => {
  *  were the almond back with the name changed (almond nutrition table and barcode), so they are not shown until the
  *  client supplies the real ones. */
 export const hasBack = (p: Product) => ['almonds', 'cashew', 'pistachio'].includes(p.slug);
+/** The jar cut out of its background, for the three products that have one. */
+export const jarArt: Record<string, string> = { almonds: '/images/home/9d00ab5d.webp', cashew: '/images/home/73e55f73.webp', pistachio: '/images/home/06595b3a.webp' };
 export const productPath = (p: Product) => `/products/${p.slug}/`;
 export const packAlt = (p: Product, side: Side = 'front') =>
   `${side === 'back' ? 'Back' : 'Front'} of the Real Rich ${p.name} ${p.size} ${p.pack}`;

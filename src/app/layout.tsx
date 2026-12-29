@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import localFont from 'next/font/local';
 import './globals.css';
+import '@/components/kit/kit.css';
 import './intro.css';
 import Intro from '@/components/Intro';
 import SiteHeader from '@/components/design/SiteHeader';
 import SiteFooter from '@/components/design/SiteFooter';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import OrderBar from '@/components/OrderBar';
-import ScrollReveal from '@/components/ScrollReveal';
 import Interactions from '@/components/Interactions';
 import Preload from '@/components/Preload';
 import { site, noindex } from '@/data/site';
@@ -64,7 +64,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <WhatsAppFloat />
         <OrderBar />
-        <ScrollReveal />
         <Interactions />
         <Preload />
         {ga && (<>

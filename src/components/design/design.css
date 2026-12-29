@@ -331,3 +331,5 @@ html{scroll-padding-top:76px}
 /* other pages start clear of the logo that hangs below the header */
 main:not(:has(.r-home))>:first-child{padding-top:104px}
 body:has(.r-home)::before{display:none}
+/* one section alone on an inner page: it starts clear of the hanging logo */
+.rr.r-solo>section:first-of-type{margin-top:0!important;padding-top:max(132px,var(--solo-top,132px))!important}
