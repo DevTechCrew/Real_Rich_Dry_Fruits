@@ -7,7 +7,6 @@
 #   - alternates: the eleven other photographs as supplied (jars, luxury pouches, boxes, flat raisin labels), untouched
 #     but for scaling -> {name}-1024.webp, plus the full source width when it is clearly larger (sharp on retina
 #     screens, and the full-size view on product pages)
-#   - hero: the mixed-nuts bowl (the Quality page's origin photo) from its 1536 px original -> /images/hero
 # Writes public/images/packaging/packaging.json (sizes and widths, read by src/data/products.ts).
 #   python3 blender/packaging.py
 import os, sys, json
@@ -19,9 +18,7 @@ PROJECT = os.path.dirname(HERE)
 ROOT = os.path.dirname(PROJECT)
 ZIP = os.path.join(ROOT, 'Change requirements', '2026-12-23', 'extracted', 'Mockup')
 FRAMES = os.path.join(ROOT, 'blend-src', 'mockups')
-HERO_SRC = os.path.join(ROOT, 'blend-src', 'photo', 'origins-new', 'gen-mixed-nuts', 'photo.png')
 OUT = os.path.join(PROJECT, 'public', 'images', 'packaging')
-HERO_OUT = os.path.join(PROJECT, 'public', 'images', 'hero')
 OG_OUT = os.path.join(PROJECT, 'public', 'images', 'og')
 Q = 90                                                      # WebP quality the brief asks for
 
@@ -43,7 +40,6 @@ ALT = {
 }
 ALT_WIDTH = 1024
 FULL_IF = 1.15                                               # also keep the source width if it is this much larger
-HERO_WIDTHS = (960, 1536)
 
 
 def save(im, w, path):
@@ -58,7 +54,7 @@ def widths_for(im, base):
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); os.makedirs(HERO_OUT, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
     manifest = {'main': {}, 'alt': {}}
     for slug in MAIN:
         im = Image.open(os.path.join(FRAMES, f'{slug}-front-frame.png')).convert('RGB')
@@ -72,9 +68,6 @@ if __name__ == '__main__':
         kb = [f'{w}:{save(im, w, os.path.join(OUT, f"{name}-{w}.webp"))[1]}KB' for w in ws]
         manifest['alt'][name] = {'width': ws[-1], 'height': round(ws[-1] * im.height / im.width), 'widths': ws}
         print(f'{name:20s}', im.size, ' '.join(kb), '<-', file)
-    im = Image.open(HERO_SRC).convert('RGB')
-    for w in HERO_WIDTHS:
-        print('hero', w, save(im, w, os.path.join(HERO_OUT, f'mixed-nuts-{w}.webp')))
     # link previews (og:image) for the product pages: the main photograph as a 1200 x 800 JPEG, which every preview
     # service reads (WhatsApp, where the site is shared most, included)
     os.makedirs(OG_OUT, exist_ok=True)

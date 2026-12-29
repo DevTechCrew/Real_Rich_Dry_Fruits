@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { change, clearList, listMessage, listRows, useList } from '@/lib/list';
+import { usePathname } from 'next/navigation';
 import { waLink } from '@/lib/whatsapp';
 import WaButton from './WaButton';
 
@@ -8,6 +9,7 @@ import WaButton from './WaButton';
 // clear), and one button that sends it all to Real Rich on WhatsApp.
 export default function OrderBar() {
   const list = useList();
+  const home = usePathname() === '/';                 // Home shows the list on its own scale
   const [open, setOpen] = useState(false);
   const rows = listRows(list);
   const count = rows.reduce((n, r) => n + r.qty, 0);
@@ -17,7 +19,7 @@ export default function OrderBar() {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [open]);
-  if (!count) return null;
+  if (!count || home) return null;
   return (
     <div className="orderbar" role="region" aria-label="My enquiry list">
       {open && (

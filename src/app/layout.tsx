@@ -4,8 +4,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import './intro.css';
 import Intro from '@/components/Intro';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import SiteHeader from '@/components/design/SiteHeader';
+import SiteFooter from '@/components/design/SiteFooter';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import OrderBar from '@/components/OrderBar';
 import ScrollReveal from '@/components/ScrollReveal';
@@ -45,7 +45,7 @@ const cormorant = localFont({
   ],
   display: 'swap', variable: '--font-serif', adjustFontFallback: 'Times New Roman',
 });
-const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '400 500', style: 'normal', display: 'swap', variable: '--font-sans', adjustFontFallback: 'Arial' });
+const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '400 600', style: 'normal', display: 'swap', variable: '--font-sans', adjustFontFallback: 'Arial' });
 // Runs before the first paint: the preloader plays on every full page load, reloads included (moving between pages
 // inside the site is not a reload, so it does not replay), and never for reduced motion.
 const boot = "(function(d){d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro');return}d.classList.add('intro-on','intro-hold')}catch(e){d.classList.add('no-intro')}})(document.documentElement)";
@@ -59,9 +59,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Intro />
-        <Header />
+        <SiteHeader />
         <main>{children}</main>
-        <Footer />
+        <SiteFooter />
         <WhatsAppFloat />
         <OrderBar />
         <ScrollReveal />
