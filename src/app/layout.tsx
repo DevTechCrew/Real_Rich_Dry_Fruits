@@ -54,6 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introBoot }} />
+        <link rel="preload" as="image" href="/images/home/dce1d626.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/home/56fa911e.webp" fetchPriority="high" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </head>
       <body>

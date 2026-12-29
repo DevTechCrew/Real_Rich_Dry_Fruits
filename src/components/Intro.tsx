@@ -14,7 +14,7 @@ const ARCH = 'M30 500V250A37 37 0 0 1 48 185A37 37 0 0 1 88 130A37 37 0 0 1 140 
 const BEADS = [[30, 462.3], [30, 424.7], [30, 387], [30, 349.4], [30, 311.7], [30, 274.1], [21.4, 239.6], [21.4, 203.5], [46.1, 181.4], [49.1, 145.5], [81.2, 129.1], [95.1, 101], [128.3, 86.8], [151, 67.6], [185.8, 58.3], [220.3, 51.2]];
 const NUTS = [['a1ee2c5f', -48, 80, 63, -14], ['0ea71cbf', 50, 62, 40, 6], ['3b7a7ae6', 450, 72, 68, 12], ['76ba4703', 382, 46, 34, -12]] as const; // file, x, width, height, turn
 
-const MIN = 1700, MAX = 4500;            // ms since the page started: the beads get to finish; a slow page is not waited for
+const MAX = 4500;                        // ms since the page started: a page slower than this is not waited for
 const EYE = { x: 240, y: 330 };          // the point of the niche the visitor walks towards (intro.css: transform-origin)
 
 export default function Intro() {
@@ -44,9 +44,11 @@ export default function Intro() {
     };
     const at = (ms: number) => new Promise<void>(r => { timers.push(window.setTimeout(r, Math.max(0, ms - performance.now()))); });
     // what the visitor sees first: the fonts, and the pictures in the first screen
-    const seen = Array.from(document.querySelectorAll<HTMLImageElement>('header img, main img')).filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight; });
+    const seen = Array.from(document.querySelectorAll<HTMLImageElement>('.pi-rope img, header img, main img')).filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight; });
     const ready = Promise.all([document.fonts?.ready, ...seen.map(i => i.decode().catch(() => {}))]);
-    Promise.race([Promise.all([ready, at(MIN)]), at(MAX)]).then(open);
+    // the last bead has lit: timed from when the arch really appeared, however long the page took to arrive
+    const beads = Array.from(el.querySelectorAll('.pi-bead')), lit = Promise.all(beads[beads.length - 1].getAnimations().map(a => a.finished)).catch(() => {});
+    Promise.all([lit, Promise.race([ready, at(MAX)])]).then(open);
     const still = (e: Event) => e.preventDefault();
     addEventListener('keydown', open); el.addEventListener('click', open);
     el.addEventListener('wheel', still, { passive: false }); el.addEventListener('touchmove', still, { passive: false });
