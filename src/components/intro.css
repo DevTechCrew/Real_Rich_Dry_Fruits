@@ -1,0 +1,28 @@
+/* The preloader (Intro.tsx). --w is the niche's width; the plaque hangs in front of its doors. */
+.pi{display:none}
+.intro-on .pi{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;cursor:default;--w:min(74vw,58vh,680px)}
+@supports(height:1svh){.intro-on .pi{--w:min(74vw,58svh,680px)}}
+.pi-gate{position:absolute;left:calc(50% - var(--w)/2);top:calc(50% - var(--w)*.52);width:var(--w);height:calc(var(--w)*1.125);overflow:visible;transform-origin:50% 61.111%}
+.pi-l,.pi-r{transition:transform .85s cubic-bezier(.7,0,.2,1)}
+.pi-open .pi-l{transform:translateX(-242px)}
+.pi-open .pi-r{transform:translateX(242px)}
+.pi-bead{transform-box:fill-box;transform-origin:center;animation:pi-bead .42s cubic-bezier(.3,1.9,.5,1) backwards}
+.pi-nut{transform-box:fill-box;transform-origin:center;transform:rotate(var(--t));animation:pi-nut .62s cubic-bezier(.35,1.35,.5,1) backwards}
+.pi-rope{position:absolute;left:50%;top:0;width:230px;margin-left:-115px;transform-origin:50% 0;transform:translateY(calc(50vh - var(--w)*.13)) scale(calc(var(--k)))}
+.pi{--k:1.3}
+@media(max-height:760px){.pi{--k:1}}
+@media(max-width:700px){.pi{--k:.84}}
+@media(max-height:560px){.pi{--k:.62}}
+.pi-fall{transform-origin:50% 0;animation:pi-fall .8s .1s cubic-bezier(.3,1.35,.5,1) backwards}
+.pi-swing{position:relative;height:152px;transform-origin:50% 0;animation:pi-swing 2.6s .1s ease-out backwards}
+.pi-swing svg{position:absolute;inset:0;overflow:visible}
+.pi-swing img{position:absolute;max-width:none}
+@keyframes pi-bead{from{transform:scale(0)}}
+@keyframes pi-nut{from{transform:translateY(-560px) rotate(-200deg);opacity:0}30%{opacity:1}}
+@keyframes pi-fall{from{transform:translateY(-90vh)}}
+@keyframes pi-swing{0%{transform:rotate(7deg)}25%{transform:rotate(-5deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-1.2deg)}}
+/* the page's own opening (niche doors, packs) waits for the doors; its logo waits for the plaque to arrive */
+.intro-hold .rr *{animation-play-state:paused!important}
+.intro-on .rr .r-hang{animation-play-state:paused!important}
+.intro-on .rr .r-drop{visibility:hidden}
+.intro-cut .pi{opacity:0;transition:opacity .4s}
